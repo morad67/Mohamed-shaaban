@@ -4,16 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>محمد شعبان — حاسبة وإدارة الشكاير البلاستيك</title>
+  <meta name="claude:search" content="Arabic plastic bags calculator and management app. Track sales, purchases and stock of plastic bags, calculate quantities and prices, and print or export PDF reports. Teal, RTL, mobile friendly. Similar to an inventory and invoice tracker." />
   <meta name="theme-color" content="#0d9488" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="محمد شعبان للشكاير" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="libs/tailwind.js"></script>
+  <script src="libs/html2canvas.js"></script>
+  <script src="libs/jspdf.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
 
@@ -263,6 +261,14 @@
         </svg>
         السجل اليومي و PDF
         <span id="logCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 tabular-nums">0</span>
+      </button>
+      <button id="tabLedgerBtn" type="button" class="nav-tab flex items-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        المخزون والأرصدة
       </button>
     </nav>
 
@@ -603,10 +609,10 @@
           <p id="kpiPurchasesTotal" class="text-xl sm:text-2xl font-extrabold text-amber-700 tabular-nums">0.00 جم</p>
           <p id="kpiPurchasesCount" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 عملية شراء</p>
         </div>
-        <div class="card p-4 sm:p-5 border-r-4 border-r-teal-600">
-          <p class="text-xs font-semibold text-slate-500 mb-1">صافي الفرق (مبيعات - مشتريات)</p>
+        <div id="kpiNetCard" class="card p-4 sm:p-5 border-r-4 border-r-teal-600">
+          <p class="text-xs font-semibold text-slate-500 mb-1">النتيجة (كسبت / خسرت)</p>
           <p id="kpiNetTotal" class="text-xl sm:text-2xl font-extrabold text-teal-700 tabular-nums">0.00 جم</p>
-          <p id="kpiNetLabel" class="text-[11px] text-slate-500 mt-1">متوازن</p>
+          <p id="kpiNetLabel" class="text-[11px] font-bold text-slate-500 mt-1">متعادل (لا مكسب ولا خسارة)</p>
         </div>
         <div class="card p-4 sm:p-5 border-r-4 border-r-rose-500">
           <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي المتبقي (آجل)</p>
@@ -664,16 +670,16 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
             <!-- Quantity -->
             <div>
               <label for="txQty" class="block text-xs font-bold text-slate-700 mb-1.5">الكمية</label>
               <input id="txQty" type="number" inputmode="decimal" min="0.001" step="any" class="input-field tabular-nums" placeholder="1000" required />
             </div>
 
-            <!-- Unit -->
+            <!-- Quantity Unit -->
             <div>
-              <label for="txUnit" class="block text-xs font-bold text-slate-700 mb-1.5">الوحدة</label>
+              <label for="txUnit" class="block text-xs font-bold text-slate-700 mb-1.5">وحدة الكمية</label>
               <select id="txUnit" class="input-field">
                 <option value="شكارة">شكارة</option>
                 <option value="طن">طن</option>
@@ -688,6 +694,17 @@
               <input id="txUnitPrice" type="number" inputmode="decimal" min="0" step="any" class="input-field tabular-nums" placeholder="5.50" required />
             </div>
 
+            <!-- Price Unit (بالطن / بالكجم / بالشكارة / بالبالة) -->
+            <div>
+              <label for="txPriceUnit" class="block text-xs font-bold text-teal-700 mb-1.5">التسعير بـ</label>
+              <select id="txPriceUnit" class="input-field border-teal-300 bg-teal-50/40">
+                <option value="شكارة">بالشكارة</option>
+                <option value="طن">بالطن</option>
+                <option value="كجم">بالكجم</option>
+                <option value="بالة">بالبالة</option>
+              </select>
+            </div>
+
             <!-- Total (auto) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">الإجمالي (تلقائي)</label>
@@ -695,7 +712,7 @@
             </div>
 
             <!-- Paid -->
-            <div class="col-span-2 sm:col-span-1">
+            <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="txPaid" class="block text-xs font-bold text-slate-700">المدفوع (جم)</label>
                 <button id="txPaidFullBtn" type="button" class="text-[11px] font-bold text-teal-700 hover:underline">خالص</button>
@@ -703,6 +720,7 @@
               <input id="txPaid" type="number" inputmode="decimal" min="0" step="any" class="input-field tabular-nums" placeholder="0" value="0" />
             </div>
           </div>
+          <p id="txUnitHint" class="text-xs text-teal-700 font-semibold hidden"></p>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
             <div class="lg:col-span-7">
@@ -810,9 +828,10 @@
           <p class="text-xs font-semibold text-slate-500">مشتريات الفترة</p>
           <p id="logPurchasesSum" class="text-lg sm:text-xl font-extrabold text-amber-700 tabular-nums mt-0.5">0.00 جم</p>
         </div>
-        <div class="card p-3.5 sm:p-4">
-          <p class="text-xs font-semibold text-slate-500">صافي الفترة</p>
+        <div id="logNetCard" class="card p-3.5 sm:p-4">
+          <p class="text-xs font-semibold text-slate-500">مكسب / خسارة الفترة</p>
           <p id="logNetSum" class="text-lg sm:text-xl font-extrabold text-teal-700 tabular-nums mt-0.5">0.00 جم</p>
+          <p id="logNetStatus" class="text-[11px] font-bold text-slate-500 mt-0.5">متعادل</p>
         </div>
         <div class="card p-3.5 sm:p-4">
           <p class="text-xs font-semibold text-slate-500">المتبقي (آجل)</p>
@@ -911,7 +930,152 @@
             <input id="backupImportInput" type="file" accept=".json,application/json" class="hidden" />
           </div>
         </div>
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <p class="text-xs font-bold text-slate-800 mb-1">مزامنة سحابية اختيارية (Google Sheets)</p>
+          <p class="text-[11px] text-slate-500 mb-2">لو عايز نسخة تلقائية في Google Sheets، الصق رابط Web App الخاص بـ Apps Script واضغط «مزامنة الآن».</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cloudWebhookUrl" type="url" dir="ltr" class="input-field py-2 text-xs flex-1" placeholder="https://script.google.com/macros/s/..../exec" />
+            <button id="cloudSyncBtn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition whitespace-nowrap">مزامنة الآن</button>
+            <button id="copyAppsScriptBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition whitespace-nowrap">نسخ كود الربط</button>
+          </div>
+        </div>
       </section>
+    </div>
+
+    <!-- ================= TAB 4: INVENTORY & LEDGER BALANCES ================= -->
+    <div id="tabLedgerPanel" class="hidden">
+      <section id="proSection" class="mb-5 space-y-4 no-print">
+        <div id="proBackupBanner" class="hidden card p-3.5 border-amber-300 bg-amber-50 flex items-center justify-between gap-3 flex-wrap">
+          <p id="proBackupText" class="text-sm font-bold text-amber-900"></p>
+          <button id="proBackupBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">نسخة احتياطية الآن</button>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <h3 class="font-extrabold text-slate-900 mb-3">ملخص الشهر <span id="proMonthLabel" class="text-teal-700 text-sm"></span></h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-emerald-50 p-3"><p class="text-xs text-slate-600">مبيعات</p><p id="proSales" class="text-lg font-extrabold text-emerald-700 tabular-nums">0</p></div>
+            <div class="rounded-xl bg-sky-50 p-3"><p class="text-xs text-slate-600">مشتريات</p><p id="proPurch" class="text-lg font-extrabold text-sky-700 tabular-nums">0</p></div>
+            <div class="rounded-xl bg-rose-50 p-3"><p class="text-xs text-slate-600">مصروفات</p><p id="proExp" class="text-lg font-extrabold text-rose-700 tabular-nums">0</p></div>
+            <div class="rounded-xl bg-slate-100 p-3"><p class="text-xs text-slate-600">الصافي (مبيعات − مشتريات − مصروفات)</p><p id="proNet" class="text-lg font-extrabold tabular-nums">0</p></div>
+          </div>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <h3 class="font-extrabold text-slate-900 mb-3">المصروفات</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
+            <input id="proExpDate" type="date" class="input-field" />
+            <select id="proExpCat" class="input-field"><option>كهرباء</option><option>عمالة</option><option>نقل</option><option>إيجار</option><option>صيانة</option><option>أخرى</option></select>
+            <input id="proExpAmt" type="number" inputmode="decimal" placeholder="المبلغ" class="input-field" />
+            <input id="proExpNote" type="text" placeholder="ملاحظة" class="input-field" />
+            <button id="proExpAdd" type="button" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">إضافة</button>
+          </div>
+          <div id="proExpList" class="space-y-1.5 text-sm"></div>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <h3 class="font-extrabold text-slate-900">العملاء المتأخرين</h3>
+            <label class="text-xs font-semibold text-slate-600 flex items-center gap-2">متأخر بعد <input id="proDays" type="number" min="1" class="input-field !w-20 !py-1.5" /> يوم</label>
+          </div>
+          <div id="proOverdue" class="space-y-1.5 text-sm"></div>
+        </div>
+      </section>
+      <!-- True Gross Profit & Inventory KPI Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5">
+        <div class="card p-4 sm:p-5 border-r-4 border-r-emerald-600">
+          <p class="text-xs font-semibold text-slate-500 mb-1">المكسب الحقيقي (على المباع)</p>
+          <p id="invGrossProfit" class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums">0.00 جم</p>
+          <p class="text-[11px] text-slate-500 mt-1">بعد خصم تكلفة البضاعة المباعة فقط</p>
+        </div>
+        <div class="card p-4 sm:p-5 border-r-4 border-r-teal-600">
+          <p class="text-xs font-semibold text-slate-500 mb-1">قيمة المخزون المتبقي</p>
+          <p id="invStockValue" class="text-xl sm:text-2xl font-extrabold text-teal-700 tabular-nums">0.00 جم</p>
+          <p id="invItemsCount" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 صنف</p>
+        </div>
+        <div class="card p-4 sm:p-5 border-r-4 border-r-sky-600">
+          <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي اللي ليك (عند الزباين)</p>
+          <p id="ledgerTotalReceivable" class="text-xl sm:text-2xl font-extrabold text-sky-700 tabular-nums">0.00 جم</p>
+          <p id="ledgerCustCount" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 زبون</p>
+        </div>
+        <div class="card p-4 sm:p-5 border-r-4 border-r-rose-500">
+          <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي اللي عليك (للموردين)</p>
+          <p id="ledgerTotalPayable" class="text-xl sm:text-2xl font-extrabold text-rose-700 tabular-nums">0.00 جم</p>
+          <p id="ledgerSupCount" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 مورد</p>
+        </div>
+      </section>
+
+      <!-- Inventory Stock Table -->
+      <section class="card p-5 sm:p-6 mb-5">
+        <div class="mb-3">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">جرد المخزون حسب الصنف</h2>
+          <p class="text-xs text-slate-500 mt-0.5">يحسب الكمية المشتراة والمباعة والمتبقية بالمخزن، ومتوسط تكلفة الشراء، وقيمة البضاعة الموجودة عندك.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse min-w-[660px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs bg-slate-50">
+                <th class="py-2.5 px-3 font-bold">الصنف / المقاس</th>
+                <th class="py-2.5 px-3 font-bold">المشتريات</th>
+                <th class="py-2.5 px-3 font-bold">المبيعات</th>
+                <th class="py-2.5 px-3 font-bold">المتبقي بالمخزن</th>
+                <th class="py-2.5 px-3 font-bold">متوسط التكلفة</th>
+                <th class="py-2.5 px-3 font-bold">قيمة المخزون</th>
+                <th class="py-2.5 px-3 font-bold">مكسب المباع</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="inventoryEmptyState" class="hidden text-center py-8 text-sm text-slate-500">
+          لا توجد حركة أصناف بعد. سجّل مشتريات ومبيعات ليظهر الجرد تلقائياً.
+        </div>
+      </section>
+
+      <!-- Customers & Suppliers Ledger -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Customers -->
+        <section class="card p-5">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-slate-900">أرصدة الزباين (اللي ليك عندهم)</h3>
+            <p class="text-xs text-slate-500">سجّل دفعات التحصيل النقدية أو حمّل كشف حساب PDF لكل زبون.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right border-collapse">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-slate-600 text-xs">
+                  <th class="py-2 px-2 font-bold">الزبون</th>
+                  <th class="py-2 px-2 font-bold">الإجمالي</th>
+                  <th class="py-2 px-2 font-bold">المحصّل</th>
+                  <th class="py-2 px-2 font-bold">المتبقي</th>
+                  <th class="py-2 px-2 font-bold no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="customersLedgerBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="customersLedgerEmpty" class="hidden text-center py-6 text-xs text-slate-500">لا توجد مبيعات مسجلة بعد.</div>
+        </section>
+
+        <!-- Suppliers -->
+        <section class="card p-5">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-slate-900">أرصدة الموردين (اللي عليك ليهم)</h3>
+            <p class="text-xs text-slate-500">سجّل دفعات السداد النقدية ليتحدث الرصيد تلقائياً.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right border-collapse">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-slate-600 text-xs">
+                  <th class="py-2 px-2 font-bold">المورد</th>
+                  <th class="py-2 px-2 font-bold">الإجمالي</th>
+                  <th class="py-2 px-2 font-bold">المدفوع</th>
+                  <th class="py-2 px-2 font-bold">المتبقي</th>
+                  <th class="py-2 px-2 font-bold no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="suppliersLedgerBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="suppliersLedgerEmpty" class="hidden text-center py-6 text-xs text-slate-500">لا توجد مشتريات مسجلة بعد.</div>
+        </section>
+      </div>
     </div>
 
     <!-- Print-Only Official Footer -->
@@ -928,6 +1092,40 @@
     </footer>
   </div>
 
+  <!-- Payment Modal (no prompt/alert) -->
+  <div id="paymentModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
+    <div class="card w-full max-w-md p-5 sm:p-6 bg-white">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="payModalTitle" class="text-base font-extrabold text-slate-900">تسجيل دفعة نقدية</h3>
+        <button id="payModalCloseBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form id="payModalForm" class="space-y-3.5">
+        <input id="payPartyType" type="hidden" value="" />
+        <input id="payPartyName" type="hidden" value="" />
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm">
+          <span class="text-slate-500 font-semibold">الحساب:</span>
+          <span id="payPartyDisplay" class="font-extrabold text-slate-900 mr-1">—</span>
+        </div>
+        <div>
+          <label for="payAmount" class="block text-xs font-bold text-slate-700 mb-1">المبلغ (جنيه)</label>
+          <input id="payAmount" type="number" inputmode="decimal" min="0.01" step="any" class="input-field tabular-nums" required />
+        </div>
+        <div>
+          <label for="payDate" class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+          <input id="payDate" type="date" class="input-field tabular-nums" required />
+        </div>
+        <div>
+          <label for="payNotes" class="block text-xs font-bold text-slate-700 mb-1">ملاحظة (اختياري)</label>
+          <input id="payNotes" type="text" class="input-field" placeholder="مثال: دفعة كاش / تحويل فودافون كاش" />
+        </div>
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">حفظ الدفعة</button>
+          <button id="payModalCancelBtn" type="button" class="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-bold transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -937,6 +1135,8 @@
 
       const STORAGE_SIZES_KEY = 'plastic_sacks_calc_saved_v1';
       const STORAGE_TX_KEY = 'ms_plastic_sacks_transactions_v1';
+      const STORAGE_PAY_KEY = 'ms_plastic_sacks_payments_v1';
+      const STORAGE_CLOUD_KEY = 'ms_plastic_sacks_cloud_url_v1';
 
       const PRESETS = [
         { label: '10 كجم (40×60)', name: 'شكارة 10 كجم', width: 40, length: 60, weightGrams: 40, tonPrice: 65000 },
@@ -977,7 +1177,8 @@
             extraCost: 0
           }
         ]),
-        transactions: loadJson(STORAGE_TX_KEY, [])
+        transactions: loadJson(STORAGE_TX_KEY, []),
+        payments: loadJson(STORAGE_PAY_KEY, [])
       };
 
       const el = {
@@ -988,6 +1189,35 @@
         tabCalcPanel: document.getElementById('tabCalcPanel'),
         tabTradePanel: document.getElementById('tabTradePanel'),
         tabLogPanel: document.getElementById('tabLogPanel'),
+        tabLedgerBtn: document.getElementById('tabLedgerBtn'),
+        tabLedgerPanel: document.getElementById('tabLedgerPanel'),
+        invGrossProfit: document.getElementById('invGrossProfit'),
+        invStockValue: document.getElementById('invStockValue'),
+        invItemsCount: document.getElementById('invItemsCount'),
+        ledgerTotalReceivable: document.getElementById('ledgerTotalReceivable'),
+        ledgerCustCount: document.getElementById('ledgerCustCount'),
+        ledgerTotalPayable: document.getElementById('ledgerTotalPayable'),
+        ledgerSupCount: document.getElementById('ledgerSupCount'),
+        inventoryTableBody: document.getElementById('inventoryTableBody'),
+        inventoryEmptyState: document.getElementById('inventoryEmptyState'),
+        customersLedgerBody: document.getElementById('customersLedgerBody'),
+        customersLedgerEmpty: document.getElementById('customersLedgerEmpty'),
+        suppliersLedgerBody: document.getElementById('suppliersLedgerBody'),
+        suppliersLedgerEmpty: document.getElementById('suppliersLedgerEmpty'),
+        paymentModal: document.getElementById('paymentModal'),
+        payModalTitle: document.getElementById('payModalTitle'),
+        payModalCloseBtn: document.getElementById('payModalCloseBtn'),
+        payModalCancelBtn: document.getElementById('payModalCancelBtn'),
+        payModalForm: document.getElementById('payModalForm'),
+        payPartyType: document.getElementById('payPartyType'),
+        payPartyName: document.getElementById('payPartyName'),
+        payPartyDisplay: document.getElementById('payPartyDisplay'),
+        payAmount: document.getElementById('payAmount'),
+        payDate: document.getElementById('payDate'),
+        payNotes: document.getElementById('payNotes'),
+        cloudWebhookUrl: document.getElementById('cloudWebhookUrl'),
+        cloudSyncBtn: document.getElementById('cloudSyncBtn'),
+        copyAppsScriptBtn: document.getElementById('copyAppsScriptBtn'),
         logCountBadge: document.getElementById('logCountBadge'),
         goToLogBtn: document.getElementById('goToLogBtn'),
 
@@ -1056,6 +1286,11 @@
         txItem: document.getElementById('txItem'),
         txQty: document.getElementById('txQty'),
         txUnit: document.getElementById('txUnit'),
+        txPriceUnit: document.getElementById('txPriceUnit'),
+        txUnitHint: document.getElementById('txUnitHint'),
+        kpiNetCard: document.getElementById('kpiNetCard'),
+        logNetCard: document.getElementById('logNetCard'),
+        logNetStatus: document.getElementById('logNetStatus'),
         txUnitPrice: document.getElementById('txUnitPrice'),
         txTotalPreview: document.getElementById('txTotalPreview'),
         txPaid: document.getElementById('txPaid'),
@@ -1161,7 +1396,8 @@
         const tabs = [
           { id: 'calc', btn: el.tabCalcBtn, panel: el.tabCalcPanel },
           { id: 'trade', btn: el.tabTradeBtn, panel: el.tabTradePanel },
-          { id: 'log', btn: el.tabLogBtn, panel: el.tabLogPanel }
+          { id: 'log', btn: el.tabLogBtn, panel: el.tabLogPanel },
+          { id: 'ledger', btn: el.tabLedgerBtn, panel: el.tabLedgerPanel }
         ];
         tabs.forEach((t) => {
           const active = t.id === tab;
@@ -1169,6 +1405,7 @@
           t.panel.classList.toggle('hidden', !active);
           t.panel.classList.toggle('print-tab-active', active);
         });
+        renderLedgerAndInventory();
         updatePrintHeader();
       }
 
@@ -1298,7 +1535,7 @@
 
         let sSum = 0, pSum = 0, rSum = 0, pdSum = 0;
         const rowsHtml = list.map((tx) => {
-          const total = tx.qty * tx.unitPrice;
+          const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
           const paid = Math.max(0, tx.paid || 0);
           const rem = Math.max(0, total - paid);
           if (tx.type === 'sale') sSum += total;
@@ -1384,7 +1621,7 @@
         let totalRemaining = 0;
 
         const rowsHtml = accountList.map((tx, idx) => {
-          const total = tx.qty * tx.unitPrice;
+          const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
           const paid = Math.max(0, tx.paid || 0);
           const rem = Math.max(0, total - paid);
           totalBilled += total;
@@ -1482,6 +1719,40 @@
           </div>`;
       }
 
+      async function saveFile(filename, blob) {
+        try {
+          const cap = window.Capacitor;
+          if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Filesystem) {
+            const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+            const w = await cap.Plugins.Filesystem.writeFile({ path: filename, data: b64, directory: 'CACHE' });
+            await cap.Plugins.Share.share({ title: filename, url: w.uri, dialogTitle: 'حفظ / مشاركة الملف' });
+            return true;
+          }
+        } catch (err) { if (err && /cancel/i.test(String(err.message || err))) return false; }
+        try {
+          const dl = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null;
+          if (dl) {
+            await dl.save({ filename, data: blob });
+            return true;
+          }
+        } catch (err) {
+          if (err && err.code === 'declined') return false;
+        }
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
       async function downloadHtmlAsPdf(html, filename) {
         if (typeof window.html2canvas !== 'function' || !window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
           showToast('تعذر تحميل أداة PDF، يرجى التحقق من الاتصال بالإنترنت');
@@ -1530,8 +1801,8 @@
             heightLeft -= pageHeight;
           }
 
-          pdf.save(filename);
-          showToast('تم تحميل ملف PDF بنجاح');
+          const okSave = await saveFile(filename, pdf.output('blob'));
+          showToast(okSave ? 'تم تجهيز ملف PDF بنجاح' : 'تم إلغاء حفظ الملف');
         } catch (err) {
           showToast('تعذر إنشاء ملف PDF، حاول مرة أخرى');
         } finally {
@@ -1611,8 +1882,8 @@
           }
 
           const fileSuffix = mode === 'calc' ? 'calculator' : 'daily_log';
-          pdf.save(`mohamed_shaaban_${fileSuffix}_${todayISO()}.pdf`);
-          showToast('تم تحميل ملف PDF بنجاح');
+          const okSave2 = await saveFile(`mohamed_shaaban_${fileSuffix}_${todayISO()}.pdf`, pdf.output('blob'));
+          showToast(okSave2 ? 'تم تجهيز ملف PDF بنجاح' : 'تم إلغاء حفظ الملف');
         } catch (err) {
           showToast('تعذر إنشاء الملف مباشرة، تم فتح الطباعة');
           try { window.print(); } catch (e) {}
@@ -1825,20 +2096,71 @@
       }
 
       // ================= SALES / PURCHASES / LOG =================
+      function computeTxTotal(qty, qtyUnit, unitPrice, priceUnit) {
+        const q = Math.max(0, num(qty));
+        const p = Math.max(0, num(unitPrice));
+        const qu = qtyUnit || 'شكارة';
+        const pu = priceUnit || qu;
+        if (qu === pu) return q * p;
+        // Ton <-> Kg exact conversion
+        if (qu === 'طن' && pu === 'كجم') return q * 1000 * p;
+        if (qu === 'كجم' && pu === 'طن') return (q / 1000) * p;
+        // Fallback when mixing sacks/bales with ton/kg: use current calculator sack weight if available
+        const sackG = getCurrentValues().weightGrams;
+        if (sackG > 0) {
+          const totalKg = qu === 'شكارة' ? (q * sackG) / 1000 : null;
+          if (totalKg !== null) {
+            if (pu === 'كجم') return totalKg * p;
+            if (pu === 'طن') return (totalKg / 1000) * p;
+          }
+          if (pu === 'شكارة' && qu === 'كجم') return ((q * 1000) / sackG) * p;
+          if (pu === 'شكارة' && qu === 'طن') return ((q * 1000000) / sackG) * p;
+        }
+        return q * p;
+      }
+
+      function priceUnitShort(pu, fallback) {
+        const u = pu || fallback || '';
+        return u ? `جم/${u}` : 'جم';
+      }
+
       function updateTxPartyLabel() {
-        if (el.txType.value === 'sale') el.txPartyLabel.textContent = 'اسم العميل';
-        else if (el.txType.value === 'purchase') el.txPartyLabel.textContent = 'اسم المورد / المصنع';
-        else el.txPartyLabel.textContent = 'القسم / العامل / الماكينة';
+        if (el.txType.value === 'sale') {
+          el.txPartyLabel.textContent = 'اسم العميل';
+        } else if (el.txType.value === 'purchase') {
+          el.txPartyLabel.textContent = 'اسم المورد / المصنع';
+          if (!el.txEditId.value && !el.txUnitPrice.value) {
+            el.txUnit.value = 'طن';
+            el.txPriceUnit.value = 'طن';
+          }
+        } else {
+          el.txPartyLabel.textContent = 'القسم / العامل / الماكينة';
+        }
       }
 
       function updateTxPreview() {
         const qty = Math.max(0, num(el.txQty.value));
         const unitPrice = Math.max(0, num(el.txUnitPrice.value));
-        const total = qty * unitPrice;
+        const qu = el.txUnit.value;
+        const pu = el.txPriceUnit.value;
+        const total = computeTxTotal(qty, qu, unitPrice, pu);
         const paid = Math.max(0, num(el.txPaid.value));
         const rem = Math.max(0, total - paid);
         el.txTotalPreview.textContent = `${fmtDec(total, 2)} جم`;
         el.txRemainingPreview.textContent = `${fmtDec(rem, 2)} جم`;
+
+        if (qu === 'طن' && pu === 'كجم' && unitPrice > 0) {
+          el.txUnitHint.textContent = `تحويل تلقائي: ${fmtDec(qty, 2)} طن = ${fmtDec(qty * 1000, 0)} كجم × ${fmtDec(unitPrice, 2)} جم/كجم (يعادل ${fmtDec(unitPrice * 1000, 0)} جم/طن)`;
+          el.txUnitHint.classList.remove('hidden');
+        } else if (qu === 'كجم' && pu === 'طن' && unitPrice > 0) {
+          el.txUnitHint.textContent = `تحويل تلقائي: ${fmtDec(qty, 2)} كجم = ${fmtDec(qty / 1000, 3)} طن × ${fmtDec(unitPrice, 0)} جم/طن (يعادل ${fmtDec(unitPrice / 1000, 2)} جم/كجم)`;
+          el.txUnitHint.classList.remove('hidden');
+        } else if (qu !== pu && unitPrice > 0) {
+          el.txUnitHint.textContent = `تم التحويل التلقائي بين ${qu} و${pu} باستخدام وزن الشكارة الحالي بالحاسبة (${fmtDec(getCurrentValues().weightGrams, 1)} جم).`;
+          el.txUnitHint.classList.remove('hidden');
+        } else {
+          el.txUnitHint.classList.add('hidden');
+        }
       }
 
       function pullFromCalculator() {
@@ -1846,6 +2168,7 @@
         const dim = v.width > 0 && v.length > 0 ? ` (${v.width}×${v.length} سم - ${fmtDec(v.weightGrams, 0)} جم)` : '';
         el.txItem.value = `${v.name}${dim}`;
         el.txUnit.value = state.orderMode === 'tons' ? 'طن' : 'شكارة';
+        el.txPriceUnit.value = el.txUnit.value;
         el.txQty.value = el.orderQty.value || (state.orderMode === 'tons' ? '1' : '1000');
         const isSale = el.txType.value === 'sale';
         el.txUnitPrice.value =
@@ -1867,6 +2190,7 @@
         el.txItem.value = '';
         el.txQty.value = '';
         el.txUnit.value = 'شكارة';
+        el.txPriceUnit.value = 'شكارة';
         el.txUnitPrice.value = '';
         el.txPaid.value = '0';
         el.txNotes.value = '';
@@ -1903,7 +2227,7 @@
         let totalPaid = 0, totalRem = 0;
 
         state.transactions.forEach((tx) => {
-          const total = tx.qty * tx.unitPrice;
+          const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
           const paid = Math.max(0, tx.paid || 0);
           const rem = Math.max(0, total - paid);
           if (tx.type === 'sale') {
@@ -1918,13 +2242,28 @@
         });
 
         const net = salesSum - purSum;
+        const marginPct = purSum > 0 ? (net / purSum) * 100 : (salesSum > 0 ? 100 : 0);
         el.kpiSalesTotal.textContent = `${fmtDec(salesSum, 2)} جم`;
         el.kpiSalesCount.textContent = `${salesCount} عملية بيع`;
         el.kpiPurchasesTotal.textContent = `${fmtDec(purSum, 2)} جم`;
         el.kpiPurchasesCount.textContent = `${purCount} عملية شراء`;
-        el.kpiNetTotal.textContent = `${fmtDec(net, 2)} جم`;
-        el.kpiNetTotal.className = `text-xl sm:text-2xl font-extrabold tabular-nums ${net >= 0 ? 'text-teal-700' : 'text-rose-700'}`;
-        el.kpiNetLabel.textContent = net > 0 ? 'صافي موجب (ربح / زيادة)' : net < 0 ? 'صافي سالب (مشتريات أعلى)' : 'متوازن';
+        el.kpiNetTotal.textContent = `${net > 0 ? '+' : ''}${fmtDec(net, 2)} جم`;
+        if (net > 0) {
+          el.kpiNetCard.className = 'card p-4 sm:p-5 border-r-4 border-r-emerald-600 bg-emerald-50/40';
+          el.kpiNetTotal.className = 'text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-700';
+          el.kpiNetLabel.className = 'text-[11px] font-bold text-emerald-700 mt-1 tabular-nums';
+          el.kpiNetLabel.textContent = `كسبان (مكسب) • ${purSum > 0 ? fmtDec(marginPct, 1) + '%' : 'مبيعات فقط'}`;
+        } else if (net < 0) {
+          el.kpiNetCard.className = 'card p-4 sm:p-5 border-r-4 border-r-rose-600 bg-rose-50/40';
+          el.kpiNetTotal.className = 'text-xl sm:text-2xl font-extrabold tabular-nums text-rose-700';
+          el.kpiNetLabel.className = 'text-[11px] font-bold text-rose-700 mt-1 tabular-nums';
+          el.kpiNetLabel.textContent = `خسران (خسارة / مشتريات أعلى) • ${fmtDec(Math.abs(marginPct), 1)}%`;
+        } else {
+          el.kpiNetCard.className = 'card p-4 sm:p-5 border-r-4 border-r-teal-600';
+          el.kpiNetTotal.className = 'text-xl sm:text-2xl font-extrabold tabular-nums text-slate-700';
+          el.kpiNetLabel.className = 'text-[11px] font-bold text-slate-500 mt-1';
+          el.kpiNetLabel.textContent = 'متعادل (لا مكسب ولا خسارة)';
+        }
         el.kpiRemainingTotal.textContent = `${fmtDec(totalRem, 2)} جم`;
         el.kpiPaidTotal.textContent = `المدفوع: ${fmtDec(totalPaid, 2)} جم`;
 
@@ -1940,7 +2279,7 @@
           el.recentTxEmpty.classList.add('hidden');
           recent.forEach((tx) => {
             const meta = typeMeta(tx.type);
-            const total = tx.qty * tx.unitPrice;
+            const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
             const rem = Math.max(0, total - (tx.paid || 0));
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-slate-50 transition';
@@ -1971,7 +2310,7 @@
           el.emptyLogState.classList.add('hidden');
           filtered.forEach((tx) => {
             const meta = typeMeta(tx.type);
-            const total = tx.qty * tx.unitPrice;
+            const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
             const paid = Math.max(0, tx.paid || 0);
             const rem = Math.max(0, total - paid);
             if (tx.type === 'sale') fSales += total;
@@ -1986,7 +2325,7 @@
               <td class="py-2.5 px-2.5 font-semibold text-slate-900">${escapeHtml(tx.party || '—')}</td>
               <td class="py-2.5 px-2.5 text-slate-800">${escapeHtml(tx.item)}</td>
               <td class="py-2.5 px-2.5 text-slate-700 tabular-nums whitespace-nowrap">${fmtDec(tx.qty, tx.qty % 1 === 0 ? 0 : 2)} ${escapeHtml(tx.unit)}</td>
-              <td class="py-2.5 px-2.5 text-slate-700 tabular-nums whitespace-nowrap">${fmtDec(tx.unitPrice, 2)}</td>
+              <td class="py-2.5 px-2.5 text-slate-700 tabular-nums whitespace-nowrap">${fmtDec(tx.unitPrice, 2)} <span class="text-[10px] text-slate-500">${escapeHtml(priceUnitShort(tx.priceUnit, tx.unit))}</span></td>
               <td class="py-2.5 px-2.5 font-bold text-slate-900 tabular-nums whitespace-nowrap">${fmtDec(total, 2)}</td>
               <td class="py-2.5 px-2.5 text-emerald-700 font-semibold tabular-nums whitespace-nowrap">${fmtDec(paid, 2)}</td>
               <td class="py-2.5 px-2.5 font-bold tabular-nums whitespace-nowrap ${rem > 0 ? 'text-rose-700' : 'text-slate-500'}">${rem > 0 ? fmtDec(rem, 2) : '0.00'}</td>
@@ -2006,8 +2345,23 @@
         const fNet = fSales - fPur;
         el.logSalesSum.textContent = `${fmtDec(fSales, 2)} جم`;
         el.logPurchasesSum.textContent = `${fmtDec(fPur, 2)} جم`;
-        el.logNetSum.textContent = `${fmtDec(fNet, 2)} جم`;
-        el.logNetSum.className = `text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 ${fNet >= 0 ? 'text-teal-700' : 'text-rose-700'}`;
+        el.logNetSum.textContent = `${fNet > 0 ? '+' : ''}${fmtDec(fNet, 2)} جم`;
+        if (fNet > 0) {
+          el.logNetCard.className = 'card p-3.5 sm:p-4 bg-emerald-50/50 border-emerald-200';
+          el.logNetSum.className = 'text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 text-emerald-700';
+          el.logNetStatus.className = 'text-[11px] font-bold text-emerald-700 mt-0.5';
+          el.logNetStatus.textContent = 'كسبان (ربح)';
+        } else if (fNet < 0) {
+          el.logNetCard.className = 'card p-3.5 sm:p-4 bg-rose-50/50 border-rose-200';
+          el.logNetSum.className = 'text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 text-rose-700';
+          el.logNetStatus.className = 'text-[11px] font-bold text-rose-700 mt-0.5';
+          el.logNetStatus.textContent = 'خسران (مشتريات أعلى)';
+        } else {
+          el.logNetCard.className = 'card p-3.5 sm:p-4';
+          el.logNetSum.className = 'text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 text-slate-700';
+          el.logNetStatus.className = 'text-[11px] font-bold text-slate-500 mt-0.5';
+          el.logNetStatus.textContent = 'متعادل';
+        }
         el.logRemSum.textContent = `${fmtDec(fRem, 2)} جم`;
         el.logCountText.textContent = `${filtered.length} عملية مطابقة للبحث`;
         // Populate customer dropdown from sales
@@ -2021,6 +2375,167 @@
           custNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         if (custNames.includes(prevCust)) el.customerPdfSelect.value = prevCust;
         updatePrintHeader();
+      }
+
+      // ================= INVENTORY & LEDGER BALANCES =================
+      function renderLedgerAndInventory() {
+        // 1. Inventory by item name (weighted avg purchase cost -> COGS gross profit)
+        const invMap = new Map();
+        state.transactions.forEach((tx) => {
+          if (tx.type !== 'purchase' && tx.type !== 'sale') return;
+          const key = (tx.item || 'صنف غير محدد').trim();
+          if (!invMap.has(key)) {
+            invMap.set(key, {
+              name: key,
+              unit: tx.unit || '',
+              buyQty: 0,
+              buyTotal: 0,
+              sellQty: 0,
+              sellTotal: 0
+            });
+          }
+          const rec = invMap.get(key);
+          const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
+          if (tx.type === 'purchase') {
+            rec.buyQty += tx.qty;
+            rec.buyTotal += total;
+          } else {
+            rec.sellQty += tx.qty;
+            rec.sellTotal += total;
+          }
+        });
+
+        let totalStockValue = 0;
+        let totalGrossProfit = 0;
+        el.inventoryTableBody.innerHTML = '';
+
+        if (invMap.size === 0) {
+          el.inventoryEmptyState.classList.remove('hidden');
+        } else {
+          el.inventoryEmptyState.classList.add('hidden');
+          invMap.forEach((rec) => {
+            const avgCost = rec.buyQty > 0 ? rec.buyTotal / rec.buyQty : 0;
+            const remQty = rec.buyQty - rec.sellQty;
+            const stockVal = Math.max(0, remQty) * avgCost;
+            const cogs = rec.buyQty > 0 ? rec.sellQty * avgCost : 0;
+            const grossProfit = rec.buyQty > 0 ? rec.sellTotal - cogs : 0;
+
+            totalStockValue += stockVal;
+            totalGrossProfit += grossProfit;
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(rec.name)}</td>
+              <td class="py-2.5 px-3 text-slate-700 tabular-nums">${fmtDec(rec.buyQty, rec.buyQty % 1 === 0 ? 0 : 2)} ${escapeHtml(rec.unit)}</td>
+              <td class="py-2.5 px-3 text-slate-700 tabular-nums">${fmtDec(rec.sellQty, rec.sellQty % 1 === 0 ? 0 : 2)} ${escapeHtml(rec.unit)}</td>
+              <td class="py-2.5 px-3 font-bold tabular-nums ${remQty < 0 ? 'text-rose-700' : 'text-teal-700'}">${fmtDec(remQty, remQty % 1 === 0 ? 0 : 2)} ${escapeHtml(rec.unit)}</td>
+              <td class="py-2.5 px-3 text-slate-600 tabular-nums">${avgCost > 0 ? fmtDec(avgCost, 2) + ' جم' : '—'}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 tabular-nums">${fmtDec(stockVal, 2)} جم</td>
+              <td class="py-2.5 px-3 font-extrabold tabular-nums ${grossProfit > 0 ? 'text-emerald-700' : grossProfit < 0 ? 'text-rose-700' : 'text-slate-500'}">${rec.buyQty > 0 ? `${grossProfit > 0 ? '+' : ''}${fmtDec(grossProfit, 2)} جم` : '—'}</td>
+            `;
+            el.inventoryTableBody.appendChild(tr);
+          });
+        }
+
+        el.invGrossProfit.textContent = `${totalGrossProfit > 0 ? '+' : ''}${fmtDec(totalGrossProfit, 2)} جم`;
+        el.invGrossProfit.className = `text-xl sm:text-2xl font-extrabold tabular-nums ${totalGrossProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+        el.invStockValue.textContent = `${fmtDec(totalStockValue, 2)} جم`;
+        el.invItemsCount.textContent = `${invMap.size} صنف`;
+
+        // 2. Customers & Suppliers Ledger (transactions + standalone payments)
+        function buildPartyMap(txType) {
+          const map = new Map();
+          state.transactions.forEach((tx) => {
+            if (tx.type !== txType) return;
+            const name = (tx.party || (txType === 'sale' ? 'عميل نقدي' : 'مورد عام')).trim();
+            if (!map.has(name)) map.set(name, { name, total: 0, paid: 0 });
+            const r = map.get(name);
+            r.total += computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
+            r.paid += Math.max(0, tx.paid || 0);
+          });
+          state.payments.forEach((p) => {
+            if (p.partyType !== txType) return;
+            const name = (p.partyName || '').trim();
+            if (!name) return;
+            if (!map.has(name)) map.set(name, { name, total: 0, paid: 0 });
+            map.get(name).paid += Math.max(0, p.amount || 0);
+          });
+          return map;
+        }
+
+        const custMap = buildPartyMap('sale');
+        const supMap = buildPartyMap('purchase');
+
+        let totalRec = 0;
+        el.customersLedgerBody.innerHTML = '';
+        if (custMap.size === 0) {
+          el.customersLedgerEmpty.classList.remove('hidden');
+        } else {
+          el.customersLedgerEmpty.classList.add('hidden');
+          custMap.forEach((c) => {
+            const rem = Math.max(0, c.total - c.paid);
+            totalRec += rem;
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            tr.innerHTML = `
+              <td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(c.name)}</td>
+              <td class="py-2.5 px-2 tabular-nums">${fmtDec(c.total, 0)}</td>
+              <td class="py-2.5 px-2 text-emerald-700 font-semibold tabular-nums">${fmtDec(c.paid, 0)}</td>
+              <td class="py-2.5 px-2 font-extrabold tabular-nums ${rem > 0 ? 'text-rose-700' : 'text-emerald-700'}">${rem > 0 ? fmtDec(rem, 0) : 'خالص'}</td>
+              <td class="py-2.5 px-2 no-print whitespace-nowrap">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-ledger-pay="sale" data-name="${escapeHtml(c.name)}" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold">تحصيل</button>
+                  <button type="button" data-ledger-pdf="${escapeHtml(c.name)}" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold">PDF</button>
+                </div>
+              </td>
+            `;
+            el.customersLedgerBody.appendChild(tr);
+          });
+        }
+        el.ledgerTotalReceivable.textContent = `${fmtDec(totalRec, 2)} جم`;
+        el.ledgerCustCount.textContent = `${custMap.size} زبون`;
+
+        let totalPay = 0;
+        el.suppliersLedgerBody.innerHTML = '';
+        if (supMap.size === 0) {
+          el.suppliersLedgerEmpty.classList.remove('hidden');
+        } else {
+          el.suppliersLedgerEmpty.classList.add('hidden');
+          supMap.forEach((s) => {
+            const rem = Math.max(0, s.total - s.paid);
+            totalPay += rem;
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            tr.innerHTML = `
+              <td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.name)}</td>
+              <td class="py-2.5 px-2 tabular-nums">${fmtDec(s.total, 0)}</td>
+              <td class="py-2.5 px-2 text-emerald-700 font-semibold tabular-nums">${fmtDec(s.paid, 0)}</td>
+              <td class="py-2.5 px-2 font-extrabold tabular-nums ${rem > 0 ? 'text-rose-700' : 'text-emerald-700'}">${rem > 0 ? fmtDec(rem, 0) : 'خالص'}</td>
+              <td class="py-2.5 px-2 no-print whitespace-nowrap">
+                <button type="button" data-ledger-pay="purchase" data-name="${escapeHtml(s.name)}" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold">سداد</button>
+              </td>
+            `;
+            el.suppliersLedgerBody.appendChild(tr);
+          });
+        }
+        el.ledgerTotalPayable.textContent = `${fmtDec(totalPay, 2)} جم`;
+        el.ledgerSupCount.textContent = `${supMap.size} مورد`;
+      }
+
+      function openPaymentModal(partyType, partyName) {
+        el.payPartyType.value = partyType;
+        el.payPartyName.value = partyName;
+        el.payPartyDisplay.textContent = partyName;
+        el.payModalTitle.textContent = partyType === 'sale' ? 'تحصيل دفعة من زبون' : 'سداد دفعة لمورد';
+        el.payAmount.value = '';
+        el.payDate.value = todayISO();
+        el.payNotes.value = '';
+        el.paymentModal.classList.remove('hidden');
+      }
+
+      function closePaymentModal() {
+        el.paymentModal.classList.add('hidden');
       }
 
       // ================= HELPERS =================
@@ -2054,14 +2569,7 @@
       function downloadCsv(filename, headers, rows) {
         const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        saveFile(filename, blob);
       }
 
       // ================= EVENTS =================
@@ -2251,8 +2759,10 @@
       // Trade Form Events
       el.txType.addEventListener('change', updateTxPartyLabel);
       [el.txQty, el.txUnitPrice, el.txPaid].forEach((i) => i.addEventListener('input', updateTxPreview));
+      el.txUnit.addEventListener('change', updateTxPreview);
+      el.txPriceUnit.addEventListener('change', updateTxPreview);
       el.txPaidFullBtn.addEventListener('click', () => {
-        const total = Math.max(0, num(el.txQty.value)) * Math.max(0, num(el.txUnitPrice.value));
+        const total = computeTxTotal(el.txQty.value, el.txUnit.value, el.txUnitPrice.value, el.txPriceUnit.value);
         el.txPaid.value = String(Number(total.toFixed(2)));
         updateTxPreview();
       });
@@ -2279,6 +2789,7 @@
           item,
           qty,
           unit: el.txUnit.value,
+          priceUnit: el.txPriceUnit.value,
           unitPrice,
           paid: Math.max(0, num(el.txPaid.value)),
           notes: (el.txNotes.value || '').trim(),
@@ -2316,18 +2827,12 @@
           app: 'محمد شعبان — الشكاير البلاستيك',
           exportedAt: new Date().toISOString(),
           savedItems: state.savedItems,
-          transactions: state.transactions
+          transactions: state.transactions,
+          payments: state.payments
         };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `mohamed_shaaban_backup_${todayISO()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('تم تحميل النسخة الاحتياطية لبياناتك');
+        saveFile(`mohamed_shaaban_backup_${todayISO()}.json`, blob);
+        showToast('تم تجهيز النسخة الاحتياطية لبياناتك');
       });
 
       el.backupImportInput.addEventListener('change', (e) => {
@@ -2342,10 +2847,16 @@
               saveJson(STORAGE_SIZES_KEY, state.savedItems);
               renderSavedTable();
             }
+            if (Array.isArray(parsed.payments)) {
+              state.payments = parsed.payments;
+              saveJson(STORAGE_PAY_KEY, state.payments);
+            }
             if (Array.isArray(parsed.transactions)) {
               state.transactions = parsed.transactions;
               saveJson(STORAGE_TX_KEY, state.transactions);
               renderTransactions();
+            } else {
+              renderLedgerAndInventory();
             }
             showToast('تم استرجاع جميع البيانات بنجاح');
           } catch (err) {
@@ -2380,6 +2891,7 @@
           el.txItem.value = tx.item;
           el.txQty.value = String(tx.qty);
           el.txUnit.value = tx.unit;
+          el.txPriceUnit.value = tx.priceUnit || tx.unit;
           el.txUnitPrice.value = String(tx.unitPrice);
           el.txPaid.value = String(tx.paid || 0);
           el.txNotes.value = tx.notes || '';
@@ -2420,7 +2932,7 @@
         }
         const headers = ['التاريخ', 'النوع', 'العميل/المورد', 'الصنف', 'الكمية', 'الوحدة', 'السعر', 'الإجمالي', 'المدفوع', 'المتبقي', 'ملاحظات'];
         const rows = filtered.map((tx) => {
-          const total = tx.qty * tx.unitPrice;
+          const total = computeTxTotal(tx.qty, tx.unit, tx.unitPrice, tx.priceUnit);
           const paid = Math.max(0, tx.paid || 0);
           const rem = Math.max(0, total - paid);
           return [
@@ -2449,6 +2961,211 @@
         showToast('تم مسح السجل اليومي');
       });
 
+      // Ledger & Payment Modal Events
+      el.tabLedgerBtn.addEventListener('click', () => {
+        renderLedgerAndInventory();
+        switchTab('ledger');
+      });
+
+      el.customersLedgerBody.addEventListener('click', (e) => {
+        const payBtn = e.target.closest('button[data-ledger-pay]');
+        if (payBtn) {
+          openPaymentModal('sale', payBtn.dataset.name);
+          return;
+        }
+        const pdfBtn = e.target.closest('button[data-ledger-pdf]');
+        if (pdfBtn) {
+          exportCustomerPdfByName(pdfBtn.dataset.ledgerPdf);
+        }
+      });
+
+      el.suppliersLedgerBody.addEventListener('click', (e) => {
+        const payBtn = e.target.closest('button[data-ledger-pay]');
+        if (payBtn) openPaymentModal('purchase', payBtn.dataset.name);
+      });
+
+      el.payModalCloseBtn.addEventListener('click', closePaymentModal);
+      el.payModalCancelBtn.addEventListener('click', closePaymentModal);
+      el.payModalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = num(el.payAmount.value);
+        if (amount <= 0) {
+          showToast('أدخل مبلغاً أكبر من صفر');
+          return;
+        }
+        state.payments.unshift({
+          id: 'pay-' + Date.now(),
+          partyType: el.payPartyType.value,
+          partyName: el.payPartyName.value,
+          amount,
+          date: el.payDate.value || todayISO(),
+          notes: (el.payNotes.value || '').trim()
+        });
+        saveJson(STORAGE_PAY_KEY, state.payments);
+        closePaymentModal();
+        renderLedgerAndInventory();
+        showToast('تم تسجيل الدفعة وتحديث الرصيد');
+      });
+
+      // Cloud Sync (Google Sheets Apps Script)
+      try {
+        const savedUrl = localStorage.getItem(STORAGE_CLOUD_KEY);
+        if (savedUrl) el.cloudWebhookUrl.value = savedUrl;
+      } catch (err) {}
+
+      el.cloudWebhookUrl.addEventListener('change', () => {
+        try {
+          localStorage.setItem(STORAGE_CLOUD_KEY, (el.cloudWebhookUrl.value || '').trim());
+        } catch (err) {}
+      });
+
+      el.copyAppsScriptBtn.addEventListener('click', () => {
+        const code = [
+          'function doPost(e) {',
+          '  var data = JSON.parse(e.postData.contents);',
+          '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+          '  var sh = ss.getSheetByName("النسخة_الاحتياطية") || ss.insertSheet("النسخة_الاحتياطية");',
+          '  sh.clear();',
+          '  sh.appendRow(["تاريخ المزامنة", new Date().toISOString()]);',
+          '  sh.appendRow(["التاريخ", "النوع", "الطرف", "الصنف", "الكمية", "الوحدة", "السعر", "المدفوع", "ملاحظات"]);',
+          '  (data.transactions || []).forEach(function(t) {',
+          '    sh.appendRow([t.date, t.type, t.party, t.item, t.qty, t.unit, t.unitPrice, t.paid, t.notes]);',
+          '  });',
+          '  return ContentService.createTextOutput("OK");',
+          '}'
+        ].join('\n');
+        copyText(code);
+        showToast('تم نسخ كود Google Apps Script');
+      });
+
+      el.cloudSyncBtn.addEventListener('click', async () => {
+        const url = (el.cloudWebhookUrl.value || '').trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('الصق رابط Web App يبدأ بـ https:// أولاً');
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_CLOUD_KEY, url);
+        } catch (err) {}
+        showToast('جاري المزامنة مع Google Sheets...');
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              app: 'محمد شعبان للشكاير',
+              exportedAt: new Date().toISOString(),
+              savedItems: state.savedItems,
+              transactions: state.transactions,
+              payments: state.payments
+            })
+          });
+          showToast('تم إرسال النسخة الاحتياطية إلى Google Sheets');
+        } catch (err) {
+          showToast('تعذرت المزامنة — تأكد من الإنترنت ورابط Script');
+        }
+      });
+
+      // ================= PRO: expenses / overdue / backup reminder =================
+      const EXP_KEY = 'ms_expenses_v1', DAYS_KEY = 'ms_overdue_days_v1', BK_KEY = 'ms_last_backup_v1';
+      let expenses = loadJson(EXP_KEY, []);
+      let overdueDays = Number(loadJson(DAYS_KEY, 30)) || 30;
+      const $ = (id) => document.getElementById(id);
+      let pendingDel = null;
+
+      function renderPro() {
+        const ym = todayISO().slice(0, 7);
+        $('proMonthLabel').textContent = ym;
+        let s = 0, p = 0;
+        state.transactions.forEach((t) => {
+          if (!(t.date || '').startsWith(ym)) return;
+          const v = computeTxTotal(t.qty, t.unit, t.unitPrice, t.priceUnit);
+          if (t.type === 'sale') s += v; else if (t.type === 'purchase') p += v;
+        });
+        const monthExp = expenses.filter((e) => (e.date || '').startsWith(ym));
+        const x = monthExp.reduce((a, e) => a + e.amount, 0);
+        $('proSales').textContent = fmtDec(s, 0);
+        $('proPurch').textContent = fmtDec(p, 0);
+        $('proExp').textContent = fmtDec(x, 0);
+        const net = s - p - x;
+        $('proNet').textContent = fmtDec(net, 0);
+        $('proNet').className = 'text-lg font-extrabold tabular-nums ' + (net >= 0 ? 'text-emerald-700' : 'text-rose-700');
+
+        $('proExpList').innerHTML = monthExp.length ? monthExp.slice().sort((a, b) => b.date.localeCompare(a.date)).map((e) =>
+          `<div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"><span class="font-semibold">${escapeHtml(e.cat)} <span class="text-slate-500 font-normal">${escapeHtml(e.date)} ${escapeHtml(e.note || '')}</span></span><span class="flex items-center gap-2"><b class="tabular-nums text-rose-700">${fmtDec(e.amount, 0)}</b><button data-del="${escapeHtml(e.id)}" class="text-xs font-bold ${pendingDel === e.id ? 'text-white bg-rose-600' : 'text-rose-700 bg-rose-50'} px-2 py-1 rounded-lg">${pendingDel === e.id ? 'تأكيد الحذف' : 'حذف'}</button></span></div>`).join('') : '<p class="text-slate-500 text-sm">لا مصروفات هذا الشهر</p>';
+
+        // overdue: apply all payments to the oldest sales first (FIFO)
+        const byCust = new Map();
+        state.transactions.filter((t) => t.type === 'sale').forEach((t) => {
+          const n = (t.party || 'عميل نقدي').trim();
+          if (!byCust.has(n)) byCust.set(n, { sales: [], paid: 0 });
+          const c = byCust.get(n);
+          c.sales.push({ date: t.date || todayISO(), total: computeTxTotal(t.qty, t.unit, t.unitPrice, t.priceUnit) });
+          c.paid += Math.max(0, t.paid || 0);
+        });
+        state.payments.forEach((pm) => {
+          if (pm.partyType !== 'sale') return;
+          const c = byCust.get((pm.partyName || '').trim());
+          if (c) c.paid += Math.max(0, pm.amount || 0);
+        });
+        const today = new Date(todayISO());
+        const rows = [];
+        byCust.forEach((c, name) => {
+          c.sales.sort((a, b) => a.date.localeCompare(b.date));
+          let pool = c.paid, rem = 0, oldest = null;
+          c.sales.forEach((sl) => {
+            const use = Math.min(pool, sl.total); pool -= use;
+            const left = sl.total - use;
+            if (left > 0.5) { rem += left; if (!oldest) oldest = sl.date; }
+          });
+          if (rem > 0.5 && oldest) {
+            const days = Math.floor((today - new Date(oldest)) / 86400000);
+            if (days >= overdueDays) rows.push({ name, rem, days });
+          }
+        });
+        rows.sort((a, b) => b.days - a.days);
+        $('proOverdue').innerHTML = rows.length ? rows.map((r) => {
+          const msg = `مرحبًا ${r.name}، المتبقي على حضرتك ${fmtDec(r.rem, 0)} جم منذ ${r.days} يوم. برجاء التسديد. شكرًا — محمد شعبان`;
+          return `<div class="flex items-center justify-between gap-2 rounded-lg bg-rose-50 px-3 py-2"><span class="font-bold">${escapeHtml(r.name)} <span class="text-xs font-normal text-slate-600">منذ ${r.days} يوم</span></span><span class="flex items-center gap-2"><b class="tabular-nums text-rose-700">${fmtDec(r.rem, 0)}</b><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}" class="text-xs font-bold text-white bg-emerald-600 px-2.5 py-1.5 rounded-lg">واتساب</a></span></div>`;
+        }).join('') : '<p class="text-slate-500 text-sm">لا يوجد عملاء متأخرون ✅</p>';
+
+        // backup reminder (7 days)
+        const last = loadJson(BK_KEY, null);
+        const age = last ? Math.floor((Date.now() - new Date(last)) / 86400000) : null;
+        const hasData = state.transactions.length || expenses.length;
+        const show = hasData && (age === null || age >= 7);
+        $('proBackupBanner').classList.toggle('hidden', !show);
+        if (show) $('proBackupText').textContent = age === null ? 'ما عملتش نسخة احتياطية لبياناتك لسه' : `آخر نسخة احتياطية منذ ${age} يوم`;
+      }
+
+      $('proExpDate').value = todayISO();
+      $('proDays').value = overdueDays;
+      $('proDays').addEventListener('change', (e) => {
+        overdueDays = Math.max(1, Number(e.target.value) || 30);
+        saveJson(DAYS_KEY, overdueDays); renderPro();
+      });
+      $('proExpAdd').addEventListener('click', () => {
+        const amount = num($('proExpAmt').value);
+        if (amount <= 0) { showToast('أدخل مبلغ المصروف'); return; }
+        expenses.push({ id: 'ex-' + Date.now(), date: $('proExpDate').value || todayISO(), cat: $('proExpCat').value, amount, note: ($('proExpNote').value || '').trim() });
+        saveJson(EXP_KEY, expenses);
+        $('proExpAmt').value = ''; $('proExpNote').value = '';
+        showToast('تمت إضافة المصروف'); renderPro();
+      });
+      $('proExpList').addEventListener('click', (e) => {
+        const id = e.target && e.target.getAttribute && e.target.getAttribute('data-del');
+        if (!id) return;
+        if (pendingDel === id) { expenses = expenses.filter((x) => x.id !== id); saveJson(EXP_KEY, expenses); pendingDel = null; }
+        else pendingDel = id;
+        renderPro();
+      });
+      $('proBackupBtn').addEventListener('click', () => el.backupExportBtn.click());
+      el.backupExportBtn.addEventListener('click', () => { saveJson(BK_KEY, new Date().toISOString()); setTimeout(renderPro, 300); });
+
+      const _origRLI = renderLedgerAndInventory;
+      renderLedgerAndInventory = function () { _origRLI(); renderPro(); };
+
       // Init
       el.txDate.value = todayISO();
       renderPresets();
@@ -2459,13 +3176,6 @@
       renderTransactions();
       updatePrintHeader();
     })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
   </script>
 </body>
 </html>

@@ -1,9 +1,5 @@
 {
-  "appId": "com.mohamedshaaban.sacks",
+  "appId": "com.mohamedshaaban.bags",
   "appName": "محمد شعبان للشكاير",
-  "webDir": "www",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
+  "webDir": "www"
 }
