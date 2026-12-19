@@ -1,0 +1,21 @@
+{
+  "name": "محمد شعبان — حاسبة وإدارة الشكاير البلاستيك",
+  "short_name": "محمد شعبان للشكاير",
+  "description": "حاسبة وزن وتكلفة الشكاير البلاستيك والمبيعات والمشتريات والسجل اليومي وطباعة PDF",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#0d9488",
+  "background_color": "#f0f7f6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

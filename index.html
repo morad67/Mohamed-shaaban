@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محمد شعبان — حاسبة وإدارة الشكاير البلاستيك</title>
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="محمد شعبان للشكاير" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --font-ar: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ar);
+      background: linear-gradient(160deg, #f0f7f6 0%, #f8fafc 45%, #eef2f6 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-field {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+      background-color: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .preset-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 9999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .preset-chip:hover {
+      border-color: #0d9488;
+      color: #0f766e;
+      background: #f0fdfa;
+    }
+
+    .preset-chip.active {
+      border-color: #0d9488;
+      background: #0d9488;
+      color: #ffffff;
+    }
+
+    .nav-tab {
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #475569;
+      background: transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .nav-tab:hover {
+      color: #0f766e;
+      background: #f0fdfa;
+    }
+
+    .nav-tab.active {
+      color: #ffffff;
+      background: #0d9488;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.65rem 1.2rem;
+      border-radius: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .woven-pattern {
+      background-image:
+        linear-gradient(45deg, rgba(13, 148, 136, 0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(13, 148, 136, 0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(13, 148, 136, 0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(13, 148, 136, 0.06) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+      }
+      .print-tab-active {
+        display: block !important;
+      }
+      table {
+        font-size: 11px !important;
+      }
+      th, td {
+        padding: 6px 8px !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <!-- Print-Only Official Report Header -->
+    <div id="printHeader" class="print-only mb-5 pb-3 border-b-2 border-teal-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">محمد شعبان</h1>
+          <p id="printReportTitle" class="text-sm font-semibold text-teal-800 mt-0.5">تقرير الشكاير البلاستيك والمبيعات والمشتريات</p>
+        </div>
+        <div class="text-left text-xs text-slate-600 leading-relaxed">
+          <p><span class="font-bold text-slate-800">تاريخ الطباعة:</span> <span id="printDateVal">—</span></p>
+          <p id="printFilterSummary"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 no-print">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-600/20 shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"></path>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+            <path d="M8 12h8"></path>
+            <path d="M8 16h5"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">محمد شعبان</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">الشكاير البلاستيك</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">حاسبة الوزن والتكلفة • المبيعات والمشتريات • تسجيل الشغل يوم بيوم وطباعة PDF</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="copyBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          نسخ النتيجة
+        </button>
+        <button id="printBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          تحميل PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="card p-1.5 mb-5 flex items-center gap-1.5 overflow-x-auto no-print" aria-label="أقسام البرنامج">
+      <button id="tabCalcBtn" type="button" class="nav-tab active flex items-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+          <line x1="8" y1="6" x2="16" y2="6"></line>
+          <line x1="8" y1="11" x2="16" y2="11"></line>
+          <line x1="8" y1="15" x2="12" y2="15"></line>
+        </svg>
+        حاسبة الشكاير
+      </button>
+      <button id="tabTradeBtn" type="button" class="nav-tab flex items-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 2v20"></path>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        المبيعات والمشتريات
+      </button>
+      <button id="tabLogBtn" type="button" class="nav-tab flex items-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        السجل اليومي و PDF
+        <span id="logCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 tabular-nums">0</span>
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: CALCULATOR ================= -->
+    <div id="tabCalcPanel" class="print-tab-active">
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <!-- Inputs Column -->
+        <section class="lg:col-span-5 card p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">بيانات الشكارة</h2>
+            <button id="resetBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-teal-700 transition no-print">إعادة ضبط</button>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="mb-5 no-print">
+            <p class="text-xs font-semibold text-slate-500 mb-2">مقاسات شائعة (اضغط للتجربة السريعة):</p>
+            <div id="presetsContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Size / Name -->
+            <div>
+              <label for="sackSize" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                المقاس / اسم الشكارة
+              </label>
+              <input
+                id="sackSize"
+                type="text"
+                class="input-field"
+                placeholder="مثال: شكارة 50 كجم عادية"
+                value="شكارة 50 كجم"
+              />
+            </div>
+
+            <!-- Weight -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sackWeight" class="block text-sm font-semibold text-slate-700">
+                  وزن الشكارة الواحدة
+                </label>
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold no-print">
+                  <button id="unitGramBtn" type="button" class="px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm transition">جرام</button>
+                  <button id="unitKgBtn" type="button" class="px-2.5 py-1 rounded-md text-slate-600 transition">كجم</button>
+                </div>
+              </div>
+              <div class="relative">
+                <input
+                  id="sackWeight"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.001"
+                  step="any"
+                  class="input-field pl-16 tabular-nums"
+                  placeholder="مثال: 75"
+                  value="75"
+                />
+                <span id="weightUnitLabel" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">جرام</span>
+              </div>
+            </div>
+
+            <!-- Length & Width -->
+            <div class="grid grid-cols-2 gap-3.5">
+              <div>
+                <label for="sackWidth" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  العرض (سم)
+                </label>
+                <div class="relative">
+                  <input
+                    id="sackWidth"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    step="any"
+                    class="input-field pl-11 tabular-nums"
+                    placeholder="55"
+                    value="55"
+                  />
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">سم</span>
+                </div>
+              </div>
+              <div>
+                <label for="sackLength" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  الطول (سم)
+                </label>
+                <div class="relative">
+                  <input
+                    id="sackLength"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    step="any"
+                    class="input-field pl-11 tabular-nums"
+                    placeholder="95"
+                    value="95"
+                  />
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">سم</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Price per ton -->
+            <div>
+              <label for="tonPrice" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                سعر الطن (جنيه مصري)
+              </label>
+              <div class="relative">
+                <input
+                  id="tonPrice"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  class="input-field pl-16 tabular-nums"
+                  placeholder="مثال: 65000"
+                  value="65000"
+                />
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">جم / طن</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">يمكنك كتابة أي سعر خام/تصنيع حسب السوق لديك.</p>
+            </div>
+
+            <!-- Optional extras & Profit % -->
+            <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="extraCost" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                  تكاليف إضافية / شكارة
+                </label>
+                <div class="relative">
+                  <input
+                    id="extraCost"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="any"
+                    class="input-field pl-11 text-sm tabular-nums"
+                    placeholder="0"
+                    value="0"
+                  />
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">جم</span>
+                </div>
+              </div>
+              <div>
+                <label for="profitPercent" class="block text-xs font-bold text-emerald-700 mb-1.5">
+                  نسبة المكسب (%)
+                </label>
+                <div class="relative">
+                  <input
+                    id="profitPercent"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="any"
+                    class="input-field pl-10 text-sm tabular-nums border-emerald-300 focus:border-emerald-500"
+                    placeholder="10"
+                    value="10"
+                  />
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-emerald-600">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 no-print">
+              <button id="saveRowBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                حفظ في المقارنة
+              </button>
+              <button id="sendToTradeBtn" type="button" class="w-full py-2.5 px-3 rounded-xl border-2 border-teal-600 text-teal-700 hover:bg-teal-50 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5l7 7-7 7"></path>
+                </svg>
+                تسجيل بيع / شراء
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Column -->
+        <section class="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
+          <!-- Key Results Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="card p-4 sm:p-5 bg-gradient-to-br from-teal-600 to-teal-700 text-white border-0 shadow-lg shadow-teal-700/15">
+              <p class="text-teal-100 text-xs sm:text-sm font-semibold mb-1">عدد الشكاير في الطن</p>
+              <div class="flex items-baseline gap-1.5">
+                <span id="sacksPerTonVal" class="text-2xl sm:text-3xl font-extrabold tabular-nums">13,333</span>
+                <span class="text-teal-100 text-xs font-semibold">شكارة</span>
+              </div>
+              <p id="sacksPerTonExact" class="text-[11px] text-teal-100/90 mt-1.5 tabular-nums">
+                الدقيق: 13,333.33 شكارة / طن
+              </p>
+            </div>
+
+            <div class="card p-4 sm:p-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white border-0 shadow-lg shadow-slate-900/15">
+              <p class="text-slate-300 text-xs sm:text-sm font-semibold mb-1">تكلفة الشكارة الواحدة</p>
+              <div class="flex items-baseline gap-1.5">
+                <span id="costPerSackVal" class="text-2xl sm:text-3xl font-extrabold tabular-nums">4.88</span>
+                <span class="text-slate-300 text-xs font-semibold">جنيه</span>
+              </div>
+              <p id="costPerSackBreakdown" class="text-[11px] text-slate-300 mt-1.5 tabular-nums">
+                سعر الكيلو: 65.00 جم • وزن: 75.0 جم
+              </p>
+            </div>
+
+            <div class="card p-4 sm:p-5 bg-gradient-to-br from-emerald-600 to-emerald-700 text-white border-0 shadow-lg shadow-emerald-700/15">
+              <p class="text-emerald-100 text-xs sm:text-sm font-semibold mb-1">سعر البيع (بعد المكسب)</p>
+              <div class="flex items-baseline gap-1.5">
+                <span id="sellPricePerSackVal" class="text-2xl sm:text-3xl font-extrabold tabular-nums">5.36</span>
+                <span class="text-emerald-100 text-xs font-semibold">جنيه</span>
+              </div>
+              <p id="profitBreakdownVal" class="text-[11px] text-emerald-100/95 mt-1.5 tabular-nums">
+                المكسب (10%): +0.49 جم / شكارة
+              </p>
+            </div>
+          </div>
+
+          <!-- Secondary Metrics + Visual Sack Preview -->
+          <div class="card p-5 sm:p-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <!-- Visual Preview -->
+              <div class="md:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-slate-50 border border-slate-200/80 p-4 woven-pattern min-h-[210px]">
+                <svg id="sackSvg" dir="ltr" viewBox="0 0 260 200" class="w-full max-w-[240px] h-auto" role="img" aria-label="معاينة مقاس الشكارة">
+                  <!-- Dynamic SVG rendered by JS -->
+                </svg>
+                <span id="previewBadge" class="mt-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 tabular-nums">
+                  55 × 95 سم
+                </span>
+              </div>
+
+              <!-- Technical Breakdown -->
+              <div class="md:col-span-7 grid grid-cols-2 gap-3">
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <p class="text-xs text-slate-500 font-semibold mb-1">المقاس المسجل</p>
+                  <p id="sizeSummaryVal" class="text-sm sm:text-base font-bold text-slate-900 truncate">شكارة 50 كجم</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <p class="text-xs text-slate-500 font-semibold mb-1">بيع الـ 1000 شكارة (شامل المكسب)</p>
+                  <p id="costPerThousandVal" class="text-sm sm:text-base font-bold text-teal-700 tabular-nums">4,875.00 جم</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <p class="text-xs text-slate-500 font-semibold mb-1">مساحة الوجه الواحد</p>
+                  <p id="singleAreaVal" class="text-sm sm:text-base font-bold text-slate-900 tabular-nums">0.5225 م²</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <p class="text-xs text-slate-500 font-semibold mb-1">كثافة النسيج (GSM)</p>
+                  <p id="gsmVal" class="text-sm sm:text-base font-bold text-slate-900 tabular-nums">71.8 جم/م²</p>
+                </div>
+                <div class="col-span-2 rounded-xl bg-teal-50/70 border border-teal-200/70 p-3 text-xs text-teal-900 leading-relaxed">
+                  <span class="font-bold">طريقة الحساب:</span>
+                  عدد الشكاير بالطن = <span class="tabular-nums font-semibold">1,000,000 ÷ الوزن بالجرام</span> •
+                  تكلفة الشكارة = <span class="tabular-nums font-semibold">سعر الطن ÷ عدد الشكاير</span> (مع إضافة أي تكاليف إضافية إن وجدت).
+                  كثافة النسيج (GSM) محسوبة على وجهين للشكارة المنسوجة.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Quantity Quick Calculator -->
+          <div class="card p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold text-slate-900">حساب طلبية سريعة</h2>
+              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold self-start no-print">
+                <button id="orderBySacksBtn" type="button" class="px-3 py-1 rounded-md bg-white text-teal-700 shadow-sm transition">بعدد الشكاير</button>
+                <button id="orderByTonsBtn" type="button" class="px-3 py-1 rounded-md text-slate-600 transition">بالطن</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
+              <div>
+                <label id="orderInputLabel" for="orderQty" class="block text-xs font-semibold text-slate-600 mb-1.5">عدد الشكاير المطلوب</label>
+                <input id="orderQty" type="number" inputmode="decimal" min="0" step="any" class="input-field text-sm tabular-nums" value="1000" />
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+                <p id="orderSecondaryLabel" class="text-xs text-slate-500 font-semibold">الوزن الإجمالي</p>
+                <p id="orderSecondaryVal" class="text-base font-bold text-slate-900 tabular-nums">75.00 كجم</p>
+              </div>
+              <div class="rounded-xl bg-teal-600/10 border border-teal-200 px-3.5 py-2.5">
+                <p class="text-xs text-teal-800 font-semibold">إجمالي التكلفة</p>
+                <p id="orderTotalCostVal" class="text-base font-extrabold text-teal-800 tabular-nums">4,875.00 جم</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Saved Sizes Comparison Table -->
+      <section class="card p-5 sm:p-6 mt-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">جدول المقاسات المحفوظة للمقارنة</h2>
+            <p class="text-xs text-slate-500 mt-0.5">احفظ أكثر من مقاس ووزن وسعر لمقارنتهم بسهولة (محفوظ تلقائياً على جهازك).</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button id="exportCsvBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+              تصدير CSV
+            </button>
+            <button id="clearTableBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              مسح الكل
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs">
+                <th class="py-2.5 px-3 font-bold">المقاس / الاسم</th>
+                <th class="py-2.5 px-3 font-bold">الأبعاد (سم)</th>
+                <th class="py-2.5 px-3 font-bold">الوزن (جم)</th>
+                <th class="py-2.5 px-3 font-bold">GSM</th>
+                <th class="py-2.5 px-3 font-bold">سعر الطن (جم)</th>
+                <th class="py-2.5 px-3 font-bold">شكارة / طن</th>
+                <th class="py-2.5 px-3 font-bold">تكلفة الشكارة</th>
+                <th class="py-2.5 px-3 font-bold no-print">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="savedTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="emptyTableState" class="hidden text-center py-8 text-sm text-slate-500">
+          لا توجد مقاسات محفوظة بعد. اضغط على «حفظ في المقارنة» لإضافة أول مقاس.
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 2: SALES & PURCHASES ================= -->
+    <div id="tabTradePanel" class="hidden">
+      <!-- KPI Summary Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5">
+        <div class="card p-4 sm:p-5 border-r-4 border-r-emerald-600">
+          <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي المبيعات</p>
+          <p id="kpiSalesTotal" class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums">0.00 جم</p>
+          <p id="kpiSalesCount" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 عملية بيع</p>
+        </div>
+        <div class="card p-4 sm:p-5 border-r-4 border-r-amber-500">
+          <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي المشتريات</p>
+          <p id="kpiPurchasesTotal" class="text-xl sm:text-2xl font-extrabold text-amber-700 tabular-nums">0.00 جم</p>
+          <p id="kpiPurchasesCount" class="text-[11px] text-slate-500 mt-1 tabular-nums">0 عملية شراء</p>
+        </div>
+        <div class="card p-4 sm:p-5 border-r-4 border-r-teal-600">
+          <p class="text-xs font-semibold text-slate-500 mb-1">صافي الفرق (مبيعات - مشتريات)</p>
+          <p id="kpiNetTotal" class="text-xl sm:text-2xl font-extrabold text-teal-700 tabular-nums">0.00 جم</p>
+          <p id="kpiNetLabel" class="text-[11px] text-slate-500 mt-1">متوازن</p>
+        </div>
+        <div class="card p-4 sm:p-5 border-r-4 border-r-rose-500">
+          <p class="text-xs font-semibold text-slate-500 mb-1">إجمالي المتبقي (آجل)</p>
+          <p id="kpiRemainingTotal" class="text-xl sm:text-2xl font-extrabold text-rose-700 tabular-nums">0.00 جم</p>
+          <p id="kpiPaidTotal" class="text-[11px] text-slate-500 mt-1 tabular-nums">المدفوع: 0.00 جم</p>
+        </div>
+      </section>
+
+      <!-- Add Transaction Form -->
+      <section class="card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <h2 id="txFormTitle" class="text-base sm:text-lg font-bold text-slate-900">تسجيل عملية جديدة (شغل يوم بيوم)</h2>
+            <p class="text-xs text-slate-500">سجل مبيعات الشكاير أو مشتريات الخام والشكاير أو الإنتاج اليومي.</p>
+          </div>
+          <button id="pullFromCalcBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-teal-600 text-teal-700 hover:bg-teal-50 text-xs font-bold transition self-start">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            جلب المقاس والسعر من الحاسبة
+          </button>
+        </div>
+
+        <form id="txForm" class="space-y-4">
+          <input id="txEditId" type="hidden" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Type -->
+            <div>
+              <label for="txType" class="block text-xs font-bold text-slate-700 mb-1.5">نوع العملية</label>
+              <select id="txType" class="input-field">
+                <option value="sale">بيع (مبيعات)</option>
+                <option value="purchase">شراء (مشتريات)</option>
+                <option value="production">إنتاج / تشغيل يومي</option>
+              </select>
+            </div>
+
+            <!-- Date -->
+            <div>
+              <label for="txDate" class="block text-xs font-bold text-slate-700 mb-1.5">التاريخ</label>
+              <input id="txDate" type="date" class="input-field tabular-nums" required />
+            </div>
+
+            <!-- Client / Supplier -->
+            <div>
+              <label id="txPartyLabel" for="txParty" class="block text-xs font-bold text-slate-700 mb-1.5">اسم العميل / التاجر</label>
+              <input id="txParty" type="text" class="input-field" placeholder="مثال: شركة النور / مخزن أحمد" />
+            </div>
+
+            <!-- Item / Sack Size -->
+            <div>
+              <label for="txItem" class="block text-xs font-bold text-slate-700 mb-1.5">الصنف / مقاس الشكارة</label>
+              <input id="txItem" type="text" class="input-field" placeholder="مثال: شكارة 50 كجم (55×95)" required />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <!-- Quantity -->
+            <div>
+              <label for="txQty" class="block text-xs font-bold text-slate-700 mb-1.5">الكمية</label>
+              <input id="txQty" type="number" inputmode="decimal" min="0.001" step="any" class="input-field tabular-nums" placeholder="1000" required />
+            </div>
+
+            <!-- Unit -->
+            <div>
+              <label for="txUnit" class="block text-xs font-bold text-slate-700 mb-1.5">الوحدة</label>
+              <select id="txUnit" class="input-field">
+                <option value="شكارة">شكارة</option>
+                <option value="طن">طن</option>
+                <option value="كجم">كجم</option>
+                <option value="بالة">بالة</option>
+              </select>
+            </div>
+
+            <!-- Unit Price -->
+            <div>
+              <label for="txUnitPrice" class="block text-xs font-bold text-slate-700 mb-1.5">سعر الوحدة (جم)</label>
+              <input id="txUnitPrice" type="number" inputmode="decimal" min="0" step="any" class="input-field tabular-nums" placeholder="5.50" required />
+            </div>
+
+            <!-- Total (auto) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الإجمالي (تلقائي)</label>
+              <div id="txTotalPreview" class="input-field bg-teal-50 border-teal-200 text-teal-800 font-extrabold tabular-nums">0.00 جم</div>
+            </div>
+
+            <!-- Paid -->
+            <div class="col-span-2 sm:col-span-1">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="txPaid" class="block text-xs font-bold text-slate-700">المدفوع (جم)</label>
+                <button id="txPaidFullBtn" type="button" class="text-[11px] font-bold text-teal-700 hover:underline">خالص</button>
+              </div>
+              <input id="txPaid" type="number" inputmode="decimal" min="0" step="any" class="input-field tabular-nums" placeholder="0" value="0" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-7">
+              <label for="txNotes" class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات (اختياري — وزن، طباعة، رقم عربية، مكان التسليم...)</label>
+              <input id="txNotes" type="text" class="input-field" placeholder="مثال: وزن 75 جم — مطبوعة وجهين" />
+            </div>
+            <div class="lg:col-span-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-center">
+              <p class="text-[11px] font-semibold text-slate-500">المتبقي</p>
+              <p id="txRemainingPreview" class="text-sm font-extrabold text-rose-700 tabular-nums">0.00 جم</p>
+            </div>
+            <div class="lg:col-span-3 flex flex-col gap-2">
+              <button id="txSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+                حفظ العملية
+              </button>
+              <button id="txSaveAndPdfBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                حفظ + PDF للزبون
+              </button>
+              <button id="txCancelEditBtn" type="button" class="hidden w-full py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs transition">
+                إلغاء التعديل
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Today's Quick View -->
+      <section class="card p-5 sm:p-6 mt-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-slate-900">آخر العمليات المسجلة</h3>
+          <button id="goToLogBtn" type="button" class="text-xs font-bold text-teal-700 hover:underline">عرض السجل الكامل وطباعة PDF ←</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs">
+                <th class="py-2 px-3 font-bold">التاريخ</th>
+                <th class="py-2 px-3 font-bold">النوع</th>
+                <th class="py-2 px-3 font-bold">العميل / المورد</th>
+                <th class="py-2 px-3 font-bold">الصنف</th>
+                <th class="py-2 px-3 font-bold">الكمية</th>
+                <th class="py-2 px-3 font-bold">الإجمالي</th>
+                <th class="py-2 px-3 font-bold">المتبقي</th>
+                <th class="py-2 px-3 font-bold no-print">فاتورة</th>
+              </tr>
+            </thead>
+            <tbody id="recentTxBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="recentTxEmpty" class="text-center py-6 text-sm text-slate-500">
+          لم يتم تسجيل أي عمليات مبيعات أو مشتريات بعد. املأ النموذج أعلاه واضغط «حفظ العملية».
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 3: DAILY LOG & PDF ================= -->
+    <div id="tabLogPanel" class="hidden">
+      <!-- Filters Bar -->
+      <section class="card p-4 sm:p-5 mb-5 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label for="filterType" class="block text-xs font-bold text-slate-600 mb-1">النوع</label>
+            <select id="filterType" class="input-field py-2 text-sm">
+              <option value="all">الكل (مبيعات + مشتريات + إنتاج)</option>
+              <option value="sale">مبيعات فقط</option>
+              <option value="purchase">مشتريات فقط</option>
+              <option value="production">إنتاج / تشغيل فقط</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterFrom" class="block text-xs font-bold text-slate-600 mb-1">من تاريخ</label>
+            <input id="filterFrom" type="date" class="input-field py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="filterTo" class="block text-xs font-bold text-slate-600 mb-1">إلى تاريخ</label>
+            <input id="filterTo" type="date" class="input-field py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="filterSearch" class="block text-xs font-bold text-slate-600 mb-1">بحث (عميل / صنف / ملاحظة)</label>
+            <input id="filterSearch" type="text" class="input-field py-2 text-sm" placeholder="اكتب للبحث..." />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="filterTodayBtn" type="button" class="flex-1 py-2.5 px-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition">
+              اليوم
+            </button>
+            <button id="filterResetBtn" type="button" class="flex-1 py-2.5 px-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+              الكل
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filtered Summary KPI Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+        <div class="card p-3.5 sm:p-4">
+          <p class="text-xs font-semibold text-slate-500">مبيعات الفترة</p>
+          <p id="logSalesSum" class="text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums mt-0.5">0.00 جم</p>
+        </div>
+        <div class="card p-3.5 sm:p-4">
+          <p class="text-xs font-semibold text-slate-500">مشتريات الفترة</p>
+          <p id="logPurchasesSum" class="text-lg sm:text-xl font-extrabold text-amber-700 tabular-nums mt-0.5">0.00 جم</p>
+        </div>
+        <div class="card p-3.5 sm:p-4">
+          <p class="text-xs font-semibold text-slate-500">صافي الفترة</p>
+          <p id="logNetSum" class="text-lg sm:text-xl font-extrabold text-teal-700 tabular-nums mt-0.5">0.00 جم</p>
+        </div>
+        <div class="card p-3.5 sm:p-4">
+          <p class="text-xs font-semibold text-slate-500">المتبقي (آجل)</p>
+          <p id="logRemSum" class="text-lg sm:text-xl font-extrabold text-rose-700 tabular-nums mt-0.5">0.00 جم</p>
+        </div>
+      </section>
+
+      <!-- Customer PDF Export Bar -->
+      <section class="card p-4 sm:p-5 mb-5 bg-emerald-50/70 border border-emerald-200 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex-1">
+            <label for="customerPdfSelect" class="block text-xs font-bold text-emerald-900 mb-1.5">
+              تصدير فاتورة / كشف حساب PDF لزبون محدد (بالطلبية والحساب بدون أسعار التكلفة أو المكسب)
+            </label>
+            <select id="customerPdfSelect" class="input-field py-2 text-sm border-emerald-300 bg-white">
+              <option value="">اختر اسم الزبون من العمليات المسجلة...</option>
+            </select>
+          </div>
+          <button id="exportCustomerPdfBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            PDF للزبون
+          </button>
+        </div>
+      </section>
+
+      <!-- Daily Log Table -->
+      <section class="card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 no-print">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">سجل الشغل اليومي — محمد شعبان</h2>
+            <p id="logCountText" class="text-xs text-slate-500 mt-0.5">0 عملية مطابقة للبحث</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="printLogPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              تحميل PDF
+            </button>
+            <button id="exportLogCsvBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+              تصدير CSV
+            </button>
+            <button id="clearLogBtn" type="button" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              مسح السجل
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse min-w-[780px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600 text-xs bg-slate-50">
+                <th class="py-2.5 px-2.5 font-bold">التاريخ</th>
+                <th class="py-2.5 px-2.5 font-bold">النوع</th>
+                <th class="py-2.5 px-2.5 font-bold">العميل / المورد</th>
+                <th class="py-2.5 px-2.5 font-bold">الصنف / المقاس</th>
+                <th class="py-2.5 px-2.5 font-bold">الكمية</th>
+                <th class="py-2.5 px-2.5 font-bold">السعر</th>
+                <th class="py-2.5 px-2.5 font-bold">الإجمالي</th>
+                <th class="py-2.5 px-2.5 font-bold">المدفوع</th>
+                <th class="py-2.5 px-2.5 font-bold">المتبقي</th>
+                <th class="py-2.5 px-2.5 font-bold">ملاحظات</th>
+                <th class="py-2.5 px-2.5 font-bold no-print">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="emptyLogState" class="hidden text-center py-10 text-sm text-slate-500">
+          لا توجد عمليات مسجلة مطابقة للبحث الحالي. ابدأ بتسجيل المبيعات أو المشتريات من تبويب «المبيعات والمشتريات».
+        </div>
+      </section>
+
+      <!-- Backup & Restore Data Section -->
+      <section class="card p-4 sm:p-5 mt-5 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">حفظ واسترجاع بياناتك (نسخة احتياطية)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">بياناتك بتتحفظ تلقائياً على الجهاز، وتقدر تحمل نسخة احتياطية أو تسترجعها في أي وقت على موبايل أو كمبيوتر تاني.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="backupExportBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              تحميل نسخة احتياطية
+            </button>
+            <label for="backupImportInput" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer">
+              استرجاع نسخة
+            </label>
+            <input id="backupImportInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Print-Only Official Footer -->
+    <footer class="print-only mt-8 pt-4 border-t border-slate-300">
+      <div class="flex items-center justify-between text-xs text-slate-700">
+        <div>
+          <p class="font-bold">تقرير صادر من برنامج إدارة الشكاير البلاستيك — محمد شعبان</p>
+        </div>
+        <div class="text-left">
+          <p class="font-bold mb-6">التوقيع: ______________________</p>
+          <p class="text-center font-extrabold text-slate-900">محمد شعبان</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_SIZES_KEY = 'plastic_sacks_calc_saved_v1';
+      const STORAGE_TX_KEY = 'ms_plastic_sacks_transactions_v1';
+
+      const PRESETS = [
+        { label: '10 كجم (40×60)', name: 'شكارة 10 كجم', width: 40, length: 60, weightGrams: 40, tonPrice: 65000 },
+        { label: '25 كجم (50×80)', name: 'شكارة 25 كجم', width: 50, length: 80, weightGrams: 55, tonPrice: 65000 },
+        { label: '50 كجم (55×95)', name: 'شكارة 50 كجم', width: 55, length: 95, weightGrams: 75, tonPrice: 65000 },
+        { label: '50 كجم تقيل (60×100)', name: 'شكارة 50 كجم تقيل', width: 60, length: 100, weightGrams: 95, tonPrice: 65000 }
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      const state = {
+        activeTab: 'calc', // 'calc' | 'trade' | 'log'
+        weightUnit: 'gram', // 'gram' | 'kg'
+        orderMode: 'sacks', // 'sacks' | 'tons'
+        savedItems: loadJson(STORAGE_SIZES_KEY, [
+          {
+            id: 'init-1',
+            name: 'شكارة 25 كجم',
+            width: 50,
+            length: 80,
+            weightGrams: 55,
+            tonPrice: 65000,
+            extraCost: 0
+          },
+          {
+            id: 'init-2',
+            name: 'شكارة 50 كجم',
+            width: 55,
+            length: 95,
+            weightGrams: 75,
+            tonPrice: 65000,
+            extraCost: 0
+          }
+        ]),
+        transactions: loadJson(STORAGE_TX_KEY, [])
+      };
+
+      const el = {
+        // Tabs
+        tabCalcBtn: document.getElementById('tabCalcBtn'),
+        tabTradeBtn: document.getElementById('tabTradeBtn'),
+        tabLogBtn: document.getElementById('tabLogBtn'),
+        tabCalcPanel: document.getElementById('tabCalcPanel'),
+        tabTradePanel: document.getElementById('tabTradePanel'),
+        tabLogPanel: document.getElementById('tabLogPanel'),
+        logCountBadge: document.getElementById('logCountBadge'),
+        goToLogBtn: document.getElementById('goToLogBtn'),
+
+        // Print Header
+        printReportTitle: document.getElementById('printReportTitle'),
+        printDateVal: document.getElementById('printDateVal'),
+        printFilterSummary: document.getElementById('printFilterSummary'),
+
+        // Calculator
+        sackSize: document.getElementById('sackSize'),
+        sackWeight: document.getElementById('sackWeight'),
+        sackWidth: document.getElementById('sackWidth'),
+        sackLength: document.getElementById('sackLength'),
+        tonPrice: document.getElementById('tonPrice'),
+        extraCost: document.getElementById('extraCost'),
+        profitPercent: document.getElementById('profitPercent'),
+        sellPricePerSackVal: document.getElementById('sellPricePerSackVal'),
+        profitBreakdownVal: document.getElementById('profitBreakdownVal'),
+        unitGramBtn: document.getElementById('unitGramBtn'),
+        unitKgBtn: document.getElementById('unitKgBtn'),
+        weightUnitLabel: document.getElementById('weightUnitLabel'),
+        presetsContainer: document.getElementById('presetsContainer'),
+        sacksPerTonVal: document.getElementById('sacksPerTonVal'),
+        sacksPerTonExact: document.getElementById('sacksPerTonExact'),
+        costPerSackVal: document.getElementById('costPerSackVal'),
+        costPerSackBreakdown: document.getElementById('costPerSackBreakdown'),
+        sizeSummaryVal: document.getElementById('sizeSummaryVal'),
+        costPerThousandVal: document.getElementById('costPerThousandVal'),
+        singleAreaVal: document.getElementById('singleAreaVal'),
+        gsmVal: document.getElementById('gsmVal'),
+        sackSvg: document.getElementById('sackSvg'),
+        previewBadge: document.getElementById('previewBadge'),
+        orderBySacksBtn: document.getElementById('orderBySacksBtn'),
+        orderByTonsBtn: document.getElementById('orderByTonsBtn'),
+        orderQty: document.getElementById('orderQty'),
+        orderInputLabel: document.getElementById('orderInputLabel'),
+        orderSecondaryLabel: document.getElementById('orderSecondaryLabel'),
+        orderSecondaryVal: document.getElementById('orderSecondaryVal'),
+        orderTotalCostVal: document.getElementById('orderTotalCostVal'),
+        saveRowBtn: document.getElementById('saveRowBtn'),
+        sendToTradeBtn: document.getElementById('sendToTradeBtn'),
+        savedTableBody: document.getElementById('savedTableBody'),
+        emptyTableState: document.getElementById('emptyTableState'),
+        clearTableBtn: document.getElementById('clearTableBtn'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        copyBtn: document.getElementById('copyBtn'),
+        printBtn: document.getElementById('printBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+
+        // Trade Form & KPIs
+        kpiSalesTotal: document.getElementById('kpiSalesTotal'),
+        kpiSalesCount: document.getElementById('kpiSalesCount'),
+        kpiPurchasesTotal: document.getElementById('kpiPurchasesTotal'),
+        kpiPurchasesCount: document.getElementById('kpiPurchasesCount'),
+        kpiNetTotal: document.getElementById('kpiNetTotal'),
+        kpiNetLabel: document.getElementById('kpiNetLabel'),
+        kpiRemainingTotal: document.getElementById('kpiRemainingTotal'),
+        kpiPaidTotal: document.getElementById('kpiPaidTotal'),
+        txFormTitle: document.getElementById('txFormTitle'),
+        txForm: document.getElementById('txForm'),
+        txEditId: document.getElementById('txEditId'),
+        txType: document.getElementById('txType'),
+        txDate: document.getElementById('txDate'),
+        txPartyLabel: document.getElementById('txPartyLabel'),
+        txParty: document.getElementById('txParty'),
+        txItem: document.getElementById('txItem'),
+        txQty: document.getElementById('txQty'),
+        txUnit: document.getElementById('txUnit'),
+        txUnitPrice: document.getElementById('txUnitPrice'),
+        txTotalPreview: document.getElementById('txTotalPreview'),
+        txPaid: document.getElementById('txPaid'),
+        txPaidFullBtn: document.getElementById('txPaidFullBtn'),
+        txRemainingPreview: document.getElementById('txRemainingPreview'),
+        txNotes: document.getElementById('txNotes'),
+        txSubmitBtn: document.getElementById('txSubmitBtn'),
+        txSaveAndPdfBtn: document.getElementById('txSaveAndPdfBtn'),
+        txCancelEditBtn: document.getElementById('txCancelEditBtn'),
+        backupExportBtn: document.getElementById('backupExportBtn'),
+        backupImportInput: document.getElementById('backupImportInput'),
+        pullFromCalcBtn: document.getElementById('pullFromCalcBtn'),
+        recentTxBody: document.getElementById('recentTxBody'),
+        recentTxEmpty: document.getElementById('recentTxEmpty'),
+
+        // Daily Log & Filters
+        filterType: document.getElementById('filterType'),
+        filterFrom: document.getElementById('filterFrom'),
+        filterTo: document.getElementById('filterTo'),
+        filterSearch: document.getElementById('filterSearch'),
+        filterTodayBtn: document.getElementById('filterTodayBtn'),
+        filterResetBtn: document.getElementById('filterResetBtn'),
+        logSalesSum: document.getElementById('logSalesSum'),
+        logPurchasesSum: document.getElementById('logPurchasesSum'),
+        logNetSum: document.getElementById('logNetSum'),
+        logRemSum: document.getElementById('logRemSum'),
+        logCountText: document.getElementById('logCountText'),
+        logTableBody: document.getElementById('logTableBody'),
+        emptyLogState: document.getElementById('emptyLogState'),
+        customerPdfSelect: document.getElementById('customerPdfSelect'),
+        exportCustomerPdfBtn: document.getElementById('exportCustomerPdfBtn'),
+        printLogPdfBtn: document.getElementById('printLogPdfBtn'),
+        exportLogCsvBtn: document.getElementById('exportLogCsvBtn'),
+        clearLogBtn: document.getElementById('clearLogBtn'),
+
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2300);
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          // ignore storage errors
+        }
+        return fallback;
+      }
+
+      function saveJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function num(value) {
+        const n = parseFloat(value);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function fmtInt(n) {
+        return Math.floor(n).toLocaleString('en-US');
+      }
+
+      function fmtDec(n, digits = 2) {
+        return n.toLocaleString('en-US', {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function typeMeta(type) {
+        if (type === 'sale') return { label: 'بيع', cls: 'bg-emerald-100 text-emerald-800' };
+        if (type === 'purchase') return { label: 'شراء', cls: 'bg-amber-100 text-amber-800' };
+        return { label: 'إنتاج', cls: 'bg-sky-100 text-sky-800' };
+      }
+
+      // ================= TABS =================
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const tabs = [
+          { id: 'calc', btn: el.tabCalcBtn, panel: el.tabCalcPanel },
+          { id: 'trade', btn: el.tabTradeBtn, panel: el.tabTradePanel },
+          { id: 'log', btn: el.tabLogBtn, panel: el.tabLogPanel }
+        ];
+        tabs.forEach((t) => {
+          const active = t.id === tab;
+          t.btn.classList.toggle('active', active);
+          t.panel.classList.toggle('hidden', !active);
+          t.panel.classList.toggle('print-tab-active', active);
+        });
+        updatePrintHeader();
+      }
+
+      function updatePrintHeader() {
+        el.printDateVal.textContent = todayISO();
+        if (state.activeTab === 'calc') {
+          el.printReportTitle.textContent = 'تقرير حساب تكلفة ووزن الشكاير البلاستيك';
+          el.printFilterSummary.textContent = '';
+        } else if (state.activeTab === 'trade') {
+          el.printReportTitle.textContent = 'ملخص المبيعات والمشتريات اليومية';
+          el.printFilterSummary.textContent = '';
+        } else {
+          el.printReportTitle.textContent = 'تقرير السجل اليومي — المبيعات والمشتريات والإنتاج';
+          const parts = [];
+          const typeMap = { all: 'الكل', sale: 'مبيعات فقط', purchase: 'مشتريات فقط', production: 'إنتاج فقط' };
+          parts.push(`النوع: ${typeMap[el.filterType.value] || 'الكل'}`);
+          if (el.filterFrom.value) parts.push(`من: ${el.filterFrom.value}`);
+          if (el.filterTo.value) parts.push(`إلى: ${el.filterTo.value}`);
+          el.printFilterSummary.textContent = parts.join(' • ');
+        }
+      }
+
+      function buildPdfReportHtml(mode) {
+        const nowStr = todayISO();
+        const brandHeader = `
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f766e;padding-bottom:14px;margin-bottom:18px;">
+            <div>
+              <div style="font-size:26px;font-weight:800;color:#0f172a;line-height:1.2;">محمد شعبان</div>
+              <div style="font-size:13px;font-weight:700;color:#0f766e;margin-top:4px;">
+                ${mode === 'calc' ? 'تقرير حساب تكلفة ووزن الشكاير البلاستيك' : 'تقرير السجل اليومي — المبيعات والمشتريات والإنتاج'}
+              </div>
+            </div>
+            <div style="text-align:left;font-size:11.5px;color:#475569;line-height:1.7;">
+              <div><strong style="color:#0f172a;">تاريخ الإصدار:</strong> ${nowStr}</div>
+              ${mode === 'log' ? `<div>${escapeHtml(el.printFilterSummary.textContent || 'الكل')}</div>` : ''}
+            </div>
+          </div>`;
+
+        const brandFooter = `
+          <div style="margin-top:28px;padding-top:14px;border-top:1.5px solid #cbd5e1;display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;color:#334155;">
+            <div style="font-weight:700;">برنامج إدارة الشكاير البلاستيك — محمد شعبان</div>
+            <div style="text-align:center;">
+              <div style="margin-bottom:18px;font-weight:600;">التوقيع: ______________________</div>
+              <div style="font-weight:800;color:#0f172a;">محمد شعبان</div>
+            </div>
+          </div>`;
+
+        if (mode === 'calc') {
+          const v = getCurrentValues();
+          const savedRows = state.savedItems.map((item) => {
+            const spt = item.weightGrams > 0 ? 1000000 / item.weightGrams : 0;
+            const cps = (spt > 0 ? item.tonPrice / spt : 0) + (item.extraCost || 0);
+            const da = item.width > 0 && item.length > 0 ? (item.width * item.length * 2) / 10000 : 0;
+            const g = da > 0 && item.weightGrams > 0 ? item.weightGrams / da : 0;
+            return `
+              <tr>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;font-weight:700;">${escapeHtml(item.name)}</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${item.width} × ${item.length}</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${fmtDec(item.weightGrams, 1)} جم</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${g > 0 ? fmtDec(g, 1) : '—'}</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;">${fmtDec(item.tonPrice, 0)}</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;color:#0f766e;font-weight:700;">${fmtInt(spt)}</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-weight:800;">${fmtDec(cps, 2)} جم</td>
+              </tr>`;
+          }).join('');
+
+          return `
+            <div style="font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;background:#fff;color:#0f172a;padding:30px 32px;width:794px;">
+              ${brandHeader}
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px;">
+                <div style="background:#0f766e;color:#fff;border-radius:10px;padding:14px;">
+                  <div style="font-size:11.5px;opacity:0.9;">عدد الشكاير في الطن</div>
+                  <div style="font-size:24px;font-weight:800;margin-top:4px;">${fmtInt(v.sacksPerTon)} شكارة</div>
+                  <div style="font-size:10.5px;opacity:0.85;margin-top:4px;">الدقيق: ${fmtDec(v.sacksPerTon, 2)} شكارة / طن</div>
+                </div>
+                <div style="background:#0f172a;color:#fff;border-radius:10px;padding:14px;">
+                  <div style="font-size:11.5px;opacity:0.85;">تكلفة الشكارة الواحدة</div>
+                  <div style="font-size:24px;font-weight:800;margin-top:4px;">${fmtDec(v.totalCostPerSack, 2)} جنيه</div>
+                  <div style="font-size:10.5px;opacity:0.8;margin-top:4px;">سعر الطن: ${fmtDec(v.tonPrice, 0)} جم</div>
+                </div>
+                <div style="background:#059669;color:#fff;border-radius:10px;padding:14px;">
+                  <div style="font-size:11.5px;opacity:0.9;">سعر البيع (بعد المكسب)</div>
+                  <div style="font-size:24px;font-weight:800;margin-top:4px;">${fmtDec(v.sellPricePerSack, 2)} جنيه</div>
+                  <div style="font-size:10.5px;opacity:0.9;margin-top:4px;">المكسب (${fmtDec(v.profitPercent, v.profitPercent % 1 === 0 ? 0 : 1)}%): +${fmtDec(v.profitPerSack, 2)} جم</div>
+                </div>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px;">
+                <tbody>
+                  <tr>
+                    <td style="border:1px solid #cbd5e1;padding:8px;background:#f8fafc;font-weight:700;width:28%;">المقاس / الاسم</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;font-weight:600;">${escapeHtml(v.name)}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;background:#f8fafc;font-weight:700;width:28%;">الأبعاد</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;font-weight:600;">${v.width} × ${v.length} سم</td>
+                  </tr>
+                  <tr>
+                    <td style="border:1px solid #cbd5e1;padding:8px;background:#f8fafc;font-weight:700;">كثافة النسيج (GSM)</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;font-weight:600;">${v.gsm > 0 ? fmtDec(v.gsm, 1) + ' جم/م²' : '—'}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;background:#f8fafc;font-weight:700;">سعر الـ 1000 شكارة</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;font-weight:700;color:#0f766e;">${fmtDec(v.totalCostPerSack * 1000, 2)} جم</td>
+                  </tr>
+                </tbody>
+              </table>
+              ${state.savedItems.length > 0 ? `
+                <div style="font-size:14px;font-weight:800;margin-bottom:8px;color:#0f172a;">جدول مقارنة المقاسات المحفوظة</div>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                  <thead>
+                    <tr style="background:#f1f5f9;">
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;text-align:right;">المقاس</th>
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;">الأبعاد</th>
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;">الوزن</th>
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;">GSM</th>
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;">سعر الطن</th>
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;">شكارة/طن</th>
+                      <th style="border:1px solid #cbd5e1;padding:7px 8px;">تكلفة الشكارة</th>
+                    </tr>
+                  </thead>
+                  <tbody>${savedRows}</tbody>
+                </table>` : ''}
+              ${brandFooter}
+            </div>`;
+        }
+
+        // Daily log report (used for both 'log' and 'trade' tabs)
+        const list = mode === 'trade'
+          ? [...state.transactions].sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')))
+          : getFilteredTransactions();
+
+        let sSum = 0, pSum = 0, rSum = 0, pdSum = 0;
+        const rowsHtml = list.map((tx) => {
+          const total = tx.qty * tx.unitPrice;
+          const paid = Math.max(0, tx.paid || 0);
+          const rem = Math.max(0, total - paid);
+          if (tx.type === 'sale') sSum += total;
+          else if (tx.type === 'purchase') pSum += total;
+          pdSum += paid;
+          rSum += rem;
+          const meta = typeMeta(tx.type);
+          return `
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;white-space:nowrap;">${escapeHtml(tx.date)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:700;">${meta.label}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(tx.party || '—')}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(tx.item)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;white-space:nowrap;">${fmtDec(tx.qty, tx.qty % 1 === 0 ? 0 : 2)} ${escapeHtml(tx.unit)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${fmtDec(tx.unitPrice, 2)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:700;">${fmtDec(total, 2)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${fmtDec(paid, 2)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:700;color:${rem > 0 ? '#be123c' : '#334155'};">${fmtDec(rem, 2)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;font-size:10px;">${escapeHtml(tx.notes || '—')}</td>
+            </tr>`;
+        }).join('');
+
+        const net = sSum - pSum;
+        return `
+          <div style="font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;background:#fff;color:#0f172a;padding:28px 26px;width:794px;">
+            ${brandHeader}
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;">
+              <div style="border:1px solid #a7f3d0;background:#ecfdf5;border-radius:8px;padding:10px;">
+                <div style="font-size:10.5px;color:#065f46;font-weight:700;">إجمالي المبيعات</div>
+                <div style="font-size:15px;font-weight:800;color:#047857;margin-top:3px;">${fmtDec(sSum, 2)} جم</div>
+              </div>
+              <div style="border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:10px;">
+                <div style="font-size:10.5px;color:#92400e;font-weight:700;">إجمالي المشتريات</div>
+                <div style="font-size:15px;font-weight:800;color:#b45309;margin-top:3px;">${fmtDec(pSum, 2)} جم</div>
+              </div>
+              <div style="border:1px solid #99f6e4;background:#f0fdfa;border-radius:8px;padding:10px;">
+                <div style="font-size:10.5px;color:#115e59;font-weight:700;">صافي الفترة</div>
+                <div style="font-size:15px;font-weight:800;color:${net >= 0 ? '#0f766e' : '#be123c'};margin-top:3px;">${fmtDec(net, 2)} جم</div>
+              </div>
+              <div style="border:1px solid #fecdd3;background:#fff1f2;border-radius:8px;padding:10px;">
+                <div style="font-size:10.5px;color:#9f1239;font-weight:700;">المتبقي (آجل)</div>
+                <div style="font-size:15px;font-weight:800;color:#be123c;margin-top:3px;">${fmtDec(rSum, 2)} جم</div>
+              </div>
+            </div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#334155;">عدد العمليات: ${list.length} • إجمالي المدفوع: ${fmtDec(pdSum, 2)} جم</div>
+            ${list.length > 0 ? `
+              <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+                <thead>
+                  <tr style="background:#f1f5f9;">
+                    <th style="border:1px solid #cbd5e1;padding:6px;">التاريخ</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">النوع</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">العميل/المورد</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">الصنف</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">الكمية</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">السعر</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">الإجمالي</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">المدفوع</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">المتبقي</th>
+                    <th style="border:1px solid #cbd5e1;padding:6px;">ملاحظات</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>` : `
+              <div style="border:1px dashed #cbd5e1;border-radius:8px;padding:24px;text-align:center;color:#64748b;font-size:13px;">
+                لا توجد عمليات مسجلة حالياً ضمن هذا التقرير.
+              </div>`}
+            ${brandFooter}
+          </div>`;
+      }
+
+      function buildCustomerPdfHtml(focusTx, partyName) {
+        const nowStr = todayISO();
+        const targetParty = (partyName || (focusTx && focusTx.party) || '').trim();
+        const matchAll = targetParty
+          ? state.transactions.filter((t) => (t.party || '').trim() === targetParty && t.type === 'sale')
+          : (focusTx ? [focusTx] : []);
+
+        const accountList = (matchAll.length > 0 ? matchAll : (focusTx ? [focusTx] : []))
+          .sort((a, b) => (a.date + (a.createdAt || '')).localeCompare(b.date + (b.createdAt || '')));
+
+        let totalBilled = 0;
+        let totalPaid = 0;
+        let totalRemaining = 0;
+
+        const rowsHtml = accountList.map((tx, idx) => {
+          const total = tx.qty * tx.unitPrice;
+          const paid = Math.max(0, tx.paid || 0);
+          const rem = Math.max(0, total - paid);
+          totalBilled += total;
+          totalPaid += paid;
+          totalRemaining += rem;
+          const isFocus = focusTx && tx.id === focusTx.id;
+          return `
+            <tr style="background:${isFocus ? '#f0fdfa' : (idx % 2 === 1 ? '#f8fafc' : '#ffffff')};">
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;white-space:nowrap;">${escapeHtml(tx.date)}</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;font-weight:700;">${escapeHtml(tx.item)}${tx.notes ? `<div style="font-size:10px;color:#64748b;font-weight:500;margin-top:2px;">${escapeHtml(tx.notes)}</div>` : ''}</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;white-space:nowrap;">${fmtDec(tx.qty, tx.qty % 1 === 0 ? 0 : 2)} ${escapeHtml(tx.unit)}</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;white-space:nowrap;">${fmtDec(tx.unitPrice, 2)} جم</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;font-weight:700;white-space:nowrap;">${fmtDec(total, 2)} جم</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;color:#047857;font-weight:600;white-space:nowrap;">${fmtDec(paid, 2)} جم</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 7px;text-align:center;color:${rem > 0 ? '#be123c' : '#334155'};font-weight:800;white-space:nowrap;">${fmtDec(rem, 2)} جم</td>
+            </tr>`;
+        }).join('');
+
+        const docTitle = focusTx && accountList.length <= 1 ? 'فاتورة طلبية / بيان حساب' : 'بيان طلبية وكشف حساب عميل';
+        const refNo = focusTx ? String(focusTx.id).slice(-6).toUpperCase() : String(Date.now()).slice(-6);
+
+        return `
+          <div style="font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;background:#ffffff;color:#0f172a;padding:30px 32px;width:794px;">
+            <!-- Header -->
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #059669;padding-bottom:14px;margin-bottom:18px;">
+              <div>
+                <div style="font-size:28px;font-weight:800;color:#0f172a;line-height:1.15;">محمد شعبان</div>
+                <div style="font-size:13px;font-weight:700;color:#059669;margin-top:4px;">تجارة وتصنيع الشكاير البلاستيك — ${docTitle}</div>
+              </div>
+              <div style="text-align:left;font-size:11.5px;color:#475569;line-height:1.8;">
+                <div><strong style="color:#0f172a;">التاريخ:</strong> ${nowStr}</div>
+                <div><strong style="color:#0f172a;">رقم البيان:</strong> #${escapeHtml(refNo)}</div>
+              </div>
+            </div>
+
+            <!-- Customer Box -->
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-right:4px solid #059669;border-radius:8px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:11px;color:#64748b;font-weight:700;">مطلوب من السيد / العميل</div>
+                <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(targetParty || 'عميل نقدي')}</div>
+              </div>
+              <div style="text-align:left;">
+                <div style="font-size:11px;color:#64748b;font-weight:700;">عدد الطلبيات بالبيان</div>
+                <div style="font-size:16px;font-weight:800;color:#0f766e;">${accountList.length} ${accountList.length === 1 ? 'طلبية' : 'طلبيات'}</div>
+              </div>
+            </div>
+
+            <!-- Orders Table -->
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:20px;">
+              <thead>
+                <tr style="background:#0f172a;color:#ffffff;">
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">#</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">التاريخ</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;text-align:right;">الطلبية / الصنف والمقاس</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">الكمية</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">سعر الوحدة</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">الإجمالي</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">المدفوع</th>
+                  <th style="border:1px solid #0f172a;padding:8px 6px;">المتبقي</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+
+            <!-- Account Summary Cards -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;">
+              <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px 14px;text-align:center;">
+                <div style="font-size:11.5px;color:#475569;font-weight:700;">إجمالي الحساب</div>
+                <div style="font-size:20px;font-weight:800;color:#0f172a;margin-top:4px;">${fmtDec(totalBilled, 2)} جم</div>
+              </div>
+              <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;text-align:center;">
+                <div style="font-size:11.5px;color:#065f46;font-weight:700;">إجمالي المدفوع</div>
+                <div style="font-size:20px;font-weight:800;color:#047857;margin-top:4px;">${fmtDec(totalPaid, 2)} جم</div>
+              </div>
+              <div style="background:${totalRemaining > 0 ? '#fff1f2' : '#f0fdfa'};border:1.5px solid ${totalRemaining > 0 ? '#fda4af' : '#5eead4'};border-radius:10px;padding:12px 14px;text-align:center;">
+                <div style="font-size:11.5px;color:${totalRemaining > 0 ? '#9f1239' : '#115e59'};font-weight:700;">${totalRemaining > 0 ? 'المتبقي المطلوب' : 'الحساب خالص'}</div>
+                <div style="font-size:20px;font-weight:800;color:${totalRemaining > 0 ? '#be123c' : '#0f766e'};margin-top:4px;">${fmtDec(totalRemaining, 2)} جم</div>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top:26px;padding-top:14px;border-top:1.5px solid #cbd5e1;display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;color:#334155;">
+              <div>
+                <div style="font-weight:800;color:#0f172a;">شكراً لتعاملكم معنا</div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">محمد شعبان — للشكاير البلاستيك</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="margin-bottom:18px;font-weight:600;">المستلم / التوقيع: __________________</div>
+                <div style="font-weight:800;color:#0f172a;">محمد شعبان</div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      async function downloadHtmlAsPdf(html, filename) {
+        if (typeof window.html2canvas !== 'function' || !window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+          showToast('تعذر تحميل أداة PDF، يرجى التحقق من الاتصال بالإنترنت');
+          return;
+        }
+        showToast('جاري تجهيز وتحميل ملف PDF...');
+        const wrapper = document.createElement('div');
+        wrapper.style.position = 'fixed';
+        wrapper.style.left = '-10000px';
+        wrapper.style.top = '0';
+        wrapper.style.zIndex = '-1';
+        wrapper.style.background = '#ffffff';
+        wrapper.innerHTML = html;
+        document.body.appendChild(wrapper);
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          const target = wrapper.firstElementChild;
+          const canvas = await window.html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false
+          });
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const imgWidth = pageWidth;
+          const imgHeight = (canvas.height * imgWidth) / canvas.width;
+          const imgData = canvas.toDataURL('image/png');
+
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+          }
+
+          pdf.save(filename);
+          showToast('تم تحميل ملف PDF بنجاح');
+        } catch (err) {
+          showToast('تعذر إنشاء ملف PDF، حاول مرة أخرى');
+        } finally {
+          if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+        }
+      }
+
+      async function exportCustomerPdfByTx(tx) {
+        if (!tx) return;
+        const safeName = (tx.party || 'client').replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 30);
+        const html = buildCustomerPdfHtml(tx, tx.party || '');
+        await downloadHtmlAsPdf(html, `فاتورة_${safeName}_${tx.date || todayISO()}.pdf`);
+      }
+
+      async function exportCustomerPdfByName(partyName) {
+        const clean = (partyName || '').trim();
+        if (!clean) {
+          showToast('اختر اسم الزبون أولاً');
+          return;
+        }
+        const safeName = clean.replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 30);
+        const html = buildCustomerPdfHtml(null, clean);
+        await downloadHtmlAsPdf(html, `كشف_حساب_${safeName}_${todayISO()}.pdf`);
+      }
+
+      async function printCurrentView(targetTab) {
+        const mode = targetTab || state.activeTab;
+        updatePrintHeader();
+
+        if (typeof window.html2canvas !== 'function' || !window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+          showToast('جاري فتح نافذة الطباعة لحفظ PDF...');
+          try { window.print(); } catch (err) {}
+          return;
+        }
+
+        showToast('جاري تجهيز وتحميل ملف PDF...');
+        const wrapper = document.createElement('div');
+        wrapper.style.position = 'fixed';
+        wrapper.style.left = '-10000px';
+        wrapper.style.top = '0';
+        wrapper.style.zIndex = '-1';
+        wrapper.style.background = '#ffffff';
+        wrapper.innerHTML = buildPdfReportHtml(mode);
+        document.body.appendChild(wrapper);
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          const target = wrapper.firstElementChild;
+          const canvas = await window.html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false
+          });
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const imgWidth = pageWidth;
+          const imgHeight = (canvas.height * imgWidth) / canvas.width;
+          const imgData = canvas.toDataURL('image/png');
+
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+          }
+
+          const fileSuffix = mode === 'calc' ? 'calculator' : 'daily_log';
+          pdf.save(`mohamed_shaaban_${fileSuffix}_${todayISO()}.pdf`);
+          showToast('تم تحميل ملف PDF بنجاح');
+        } catch (err) {
+          showToast('تعذر إنشاء الملف مباشرة، تم فتح الطباعة');
+          try { window.print(); } catch (e) {}
+        } finally {
+          if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+        }
+      }
+
+      // ================= CALCULATOR =================
+      function getCurrentValues() {
+        const name = (el.sackSize.value || '').trim() || 'شكارة بدون اسم';
+        const rawWeight = num(el.sackWeight.value);
+        const weightGrams = state.weightUnit === 'kg' ? rawWeight * 1000 : rawWeight;
+        const width = num(el.sackWidth.value);
+        const length = num(el.sackLength.value);
+        const tonPrice = Math.max(0, num(el.tonPrice.value));
+        const extraCost = Math.max(0, num(el.extraCost.value));
+
+        const profitPercent = Math.max(0, num(el.profitPercent.value));
+        const sacksPerTon = weightGrams > 0 ? 1000000 / weightGrams : 0;
+        const baseCostPerSack = sacksPerTon > 0 ? tonPrice / sacksPerTon : 0;
+        const totalCostPerSack = baseCostPerSack + extraCost;
+        const profitPerSack = totalCostPerSack * (profitPercent / 100);
+        const sellPricePerSack = totalCostPerSack + profitPerSack;
+        const sellPricePerTon = sellPricePerSack * sacksPerTon;
+        const costPerKg = tonPrice / 1000;
+        const singleAreaM2 = width > 0 && length > 0 ? (width * length) / 10000 : 0;
+        const doubleAreaM2 = singleAreaM2 * 2;
+        const gsm = doubleAreaM2 > 0 && weightGrams > 0 ? weightGrams / doubleAreaM2 : 0;
+
+        return {
+          name,
+          width,
+          length,
+          weightGrams,
+          tonPrice,
+          extraCost,
+          profitPercent,
+          sacksPerTon,
+          baseCostPerSack,
+          totalCostPerSack,
+          profitPerSack,
+          sellPricePerSack,
+          sellPricePerTon,
+          costPerKg,
+          singleAreaM2,
+          gsm
+        };
+      }
+
+      function renderPresets() {
+        el.presetsContainer.innerHTML = '';
+        PRESETS.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip';
+          btn.textContent = p.label;
+          btn.dataset.idx = String(idx);
+          btn.addEventListener('click', () => {
+            el.sackSize.value = p.name;
+            el.sackWidth.value = String(p.width);
+            el.sackLength.value = String(p.length);
+            el.sackWeight.value = state.weightUnit === 'kg' ? String(p.weightGrams / 1000) : String(p.weightGrams);
+            if (!num(el.tonPrice.value)) {
+              el.tonPrice.value = String(p.tonPrice);
+            }
+            document.querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
+            btn.classList.add('active');
+            updateCalc();
+          });
+          el.presetsContainer.appendChild(btn);
+        });
+      }
+
+      function renderSackSvg(v) {
+        const safeW = v.width > 0 ? v.width : 55;
+        const safeL = v.length > 0 ? v.length : 95;
+        const maxDrawH = 128;
+        const maxDrawW = 112;
+        const ratio = safeW / safeL;
+
+        let rectW, rectH;
+        if (ratio > maxDrawW / maxDrawH) {
+          rectW = maxDrawW;
+          rectH = Math.max(46, Math.min(maxDrawH, maxDrawW / ratio));
+        } else {
+          rectH = maxDrawH;
+          rectW = Math.max(42, Math.min(maxDrawW, maxDrawH * ratio));
+        }
+
+        const x = (220 - rectW) / 2;
+        const y = 32 + (maxDrawH - rectH) / 2;
+        const topStitchY = y + 9;
+        const bottomStitchY = y + rectH - 9;
+
+        const wLabel = v.width > 0 ? `${fmtDec(v.width, v.width % 1 === 0 ? 0 : 1)} سم` : '—';
+        const lLabel = v.length > 0 ? `${fmtDec(v.length, v.length % 1 === 0 ? 0 : 1)} سم` : '—';
+        const wtLabel = v.weightGrams > 0 ? `${fmtDec(v.weightGrams, v.weightGrams % 1 === 0 ? 0 : 1)} جم` : '—';
+
+        el.sackSvg.innerHTML = `
+          <defs>
+            <linearGradient id="bagGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e6f6f4" />
+            </linearGradient>
+          </defs>
+          <rect x="${x + 4}" y="${y + 5}" width="${rectW}" height="${rectH}" rx="6" fill="rgba(15, 23, 42, 0.08)" />
+          <rect x="${x}" y="${y}" width="${rectW}" height="${rectH}" rx="6" fill="url(#bagGrad)" stroke="#0d9488" stroke-width="2.2" />
+          <line x1="${x + 4}" y1="${topStitchY}" x2="${x + rectW - 4}" y2="${topStitchY}" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4 3" />
+          <line x1="${x + 4}" y1="${bottomStitchY}" x2="${x + rectW - 4}" y2="${bottomStitchY}" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="110" y="${y + rectH / 2 - 2}" direction="rtl" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="800" font-family="Cairo, sans-serif">${wtLabel}</text>
+          <text x="110" y="${y + rectH / 2 + 15}" direction="rtl" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600" font-family="Cairo, sans-serif">منسوج PP</text>
+          <line x1="${x}" y1="${y - 10}" x2="${x + rectW}" y2="${y - 10}" stroke="#334155" stroke-width="1.2" />
+          <line x1="${x}" y1="${y - 14}" x2="${x}" y2="${y - 6}" stroke="#334155" stroke-width="1.2" />
+          <line x1="${x + rectW}" y1="${y - 14}" x2="${x + rectW}" y2="${y - 6}" stroke="#334155" stroke-width="1.2" />
+          <text x="110" y="${y - 18}" direction="rtl" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="Cairo, sans-serif">العرض: ${wLabel}</text>
+          <line x1="${x + rectW + 12}" y1="${y}" x2="${x + rectW + 12}" y2="${y + rectH}" stroke="#334155" stroke-width="1.2" />
+          <line x1="${x + rectW + 8}" y1="${y}" x2="${x + rectW + 16}" y2="${y}" stroke="#334155" stroke-width="1.2" />
+          <line x1="${x + rectW + 8}" y1="${y + rectH}" x2="${x + rectW + 16}" y2="${y + rectH}" stroke="#334155" stroke-width="1.2" />
+          <text x="${x + rectW + 24}" y="${y + rectH / 2 + 4}" transform="rotate(-90 ${x + rectW + 24} ${y + rectH / 2})" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700" font-family="Cairo, sans-serif">${lLabel}</text>
+        `;
+      }
+
+      function updateOrderCalc(v) {
+        const qty = Math.max(0, num(el.orderQty.value));
+        if (state.orderMode === 'sacks') {
+          const totalKg = (qty * v.weightGrams) / 1000;
+          const totalSell = qty * v.sellPricePerSack;
+          const totalProfit = qty * v.profitPerSack;
+          el.orderInputLabel.textContent = 'عدد الشكاير المطلوب';
+          el.orderSecondaryLabel.textContent = 'الوزن / صافي المكسب';
+          el.orderSecondaryVal.textContent =
+            totalKg >= 1000
+              ? `${fmtDec(totalKg / 1000, 2)} طن • +${fmtDec(totalProfit, 0)} جم`
+              : `${fmtDec(totalKg, 1)} كجم • +${fmtDec(totalProfit, 0)} جم`;
+          el.orderTotalCostVal.textContent = `${fmtDec(totalSell, 2)} جم`;
+        } else {
+          const totalSacks = qty * v.sacksPerTon;
+          const totalSell = totalSacks * v.sellPricePerSack;
+          const totalProfit = totalSacks * v.profitPerSack;
+          el.orderInputLabel.textContent = 'الكمية بالطن';
+          el.orderSecondaryLabel.textContent = 'عدد الشكاير / المكسب';
+          el.orderSecondaryVal.textContent = `${fmtInt(totalSacks)} شكارة • +${fmtDec(totalProfit, 0)} جم`;
+          el.orderTotalCostVal.textContent = `${fmtDec(totalSell, 2)} جم`;
+        }
+      }
+
+      function updateCalc() {
+        const v = getCurrentValues();
+        if (v.weightGrams > 0) {
+          el.sacksPerTonVal.textContent = fmtInt(v.sacksPerTon);
+          el.sacksPerTonExact.textContent = `الدقيق: ${fmtDec(v.sacksPerTon, 2)} شكارة / طن`;
+          el.costPerSackVal.textContent = fmtDec(v.totalCostPerSack, 2);
+          const extraNote = v.extraCost > 0 ? ` + ${fmtDec(v.extraCost, 2)} إضافي` : '';
+          el.costPerSackBreakdown.textContent = `سعر الكيلو: ${fmtDec(v.costPerKg, 2)} جم • وزن: ${fmtDec(v.weightGrams, 1)} جم${extraNote}`;
+          el.sellPricePerSackVal.textContent = fmtDec(v.sellPricePerSack, 2);
+          el.profitBreakdownVal.textContent = `المكسب (${fmtDec(v.profitPercent, v.profitPercent % 1 === 0 ? 0 : 1)}%): +${fmtDec(v.profitPerSack, 2)} جم / شكارة`;
+          el.costPerThousandVal.textContent = `${fmtDec(v.sellPricePerSack * 1000, 2)} جم`;
+        } else {
+          el.sacksPerTonVal.textContent = '0';
+          el.sacksPerTonExact.textContent = 'أدخل وزناً أكبر من صفر';
+          el.costPerSackVal.textContent = '0.00';
+          el.costPerSackBreakdown.textContent = 'أدخل وزن الشكارة لحساب التكلفة';
+          el.sellPricePerSackVal.textContent = '0.00';
+          el.profitBreakdownVal.textContent = 'أدخل وزن الشكارة لحساب البيع';
+          el.costPerThousandVal.textContent = '0.00 جم';
+        }
+        el.sizeSummaryVal.textContent = v.name;
+        el.singleAreaVal.textContent = v.singleAreaM2 > 0 ? `${fmtDec(v.singleAreaM2, 4)} م²` : '—';
+        el.gsmVal.textContent = v.gsm > 0 ? `${fmtDec(v.gsm, 1)} جم/م²` : '—';
+        el.previewBadge.textContent =
+          v.width > 0 && v.length > 0
+            ? `${fmtDec(v.width, v.width % 1 === 0 ? 0 : 1)} × ${fmtDec(v.length, v.length % 1 === 0 ? 0 : 1)} سم`
+            : 'أدخل الطول والعرض';
+        renderSackSvg(v);
+        updateOrderCalc(v);
+      }
+
+      function renderSavedTable() {
+        el.savedTableBody.innerHTML = '';
+        if (state.savedItems.length === 0) {
+          el.emptyTableState.classList.remove('hidden');
+          return;
+        }
+        el.emptyTableState.classList.add('hidden');
+        state.savedItems.forEach((item) => {
+          const sacksPerTon = item.weightGrams > 0 ? 1000000 / item.weightGrams : 0;
+          const costPerSack = (sacksPerTon > 0 ? item.tonPrice / sacksPerTon : 0) + (item.extraCost || 0);
+          const doubleArea = item.width > 0 && item.length > 0 ? (item.width * item.length * 2) / 10000 : 0;
+          const gsm = doubleArea > 0 && item.weightGrams > 0 ? item.weightGrams / doubleArea : 0;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/90 transition';
+          tr.innerHTML = `
+            <td class="py-3 px-3 font-bold text-slate-900">${escapeHtml(item.name)}</td>
+            <td class="py-3 px-3 text-slate-700 tabular-nums">${fmtDec(item.width, item.width % 1 === 0 ? 0 : 1)} × ${fmtDec(item.length, item.length % 1 === 0 ? 0 : 1)}</td>
+            <td class="py-3 px-3 text-slate-700 tabular-nums">${fmtDec(item.weightGrams, item.weightGrams % 1 === 0 ? 0 : 1)} جم</td>
+            <td class="py-3 px-3 text-slate-600 tabular-nums">${gsm > 0 ? fmtDec(gsm, 1) : '—'}</td>
+            <td class="py-3 px-3 text-slate-700 tabular-nums">${fmtDec(item.tonPrice, 0)}</td>
+            <td class="py-3 px-3 font-bold text-teal-700 tabular-nums">${fmtInt(sacksPerTon)}</td>
+            <td class="py-3 px-3 font-extrabold text-slate-900 tabular-nums">${fmtDec(costPerSack, 2)} جم</td>
+            <td class="py-3 px-3 no-print">
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="load" data-id="${escapeHtml(item.id)}" class="text-xs font-bold text-teal-700 hover:underline">عرض</button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              </div>
+            </td>
+          `;
+          el.savedTableBody.appendChild(tr);
+        });
+      }
+
+      // ================= SALES / PURCHASES / LOG =================
+      function updateTxPartyLabel() {
+        if (el.txType.value === 'sale') el.txPartyLabel.textContent = 'اسم العميل';
+        else if (el.txType.value === 'purchase') el.txPartyLabel.textContent = 'اسم المورد / المصنع';
+        else el.txPartyLabel.textContent = 'القسم / العامل / الماكينة';
+      }
+
+      function updateTxPreview() {
+        const qty = Math.max(0, num(el.txQty.value));
+        const unitPrice = Math.max(0, num(el.txUnitPrice.value));
+        const total = qty * unitPrice;
+        const paid = Math.max(0, num(el.txPaid.value));
+        const rem = Math.max(0, total - paid);
+        el.txTotalPreview.textContent = `${fmtDec(total, 2)} جم`;
+        el.txRemainingPreview.textContent = `${fmtDec(rem, 2)} جم`;
+      }
+
+      function pullFromCalculator() {
+        const v = getCurrentValues();
+        const dim = v.width > 0 && v.length > 0 ? ` (${v.width}×${v.length} سم - ${fmtDec(v.weightGrams, 0)} جم)` : '';
+        el.txItem.value = `${v.name}${dim}`;
+        el.txUnit.value = state.orderMode === 'tons' ? 'طن' : 'شكارة';
+        el.txQty.value = el.orderQty.value || (state.orderMode === 'tons' ? '1' : '1000');
+        const isSale = el.txType.value === 'sale';
+        el.txUnitPrice.value =
+          state.orderMode === 'tons'
+            ? String(Number((isSale ? v.sellPricePerTon : v.tonPrice).toFixed(2)))
+            : String(Number((isSale ? v.sellPricePerSack : v.totalCostPerSack).toFixed(2)));
+        el.txPaid.value = '0';
+        updateTxPreview();
+      }
+
+      function resetTxForm() {
+        el.txEditId.value = '';
+        el.txFormTitle.textContent = 'تسجيل عملية جديدة (شغل يوم بيوم)';
+        el.txSubmitBtn.textContent = 'حفظ العملية';
+        el.txCancelEditBtn.classList.add('hidden');
+        el.txType.value = 'sale';
+        el.txDate.value = todayISO();
+        el.txParty.value = '';
+        el.txItem.value = '';
+        el.txQty.value = '';
+        el.txUnit.value = 'شكارة';
+        el.txUnitPrice.value = '';
+        el.txPaid.value = '0';
+        el.txNotes.value = '';
+        updateTxPartyLabel();
+        updateTxPreview();
+      }
+
+      function getFilteredTransactions() {
+        const type = el.filterType.value;
+        const from = el.filterFrom.value;
+        const to = el.filterTo.value;
+        const q = (el.filterSearch.value || '').trim().toLowerCase();
+
+        return state.transactions
+          .filter((tx) => {
+            if (type !== 'all' && tx.type !== type) return false;
+            if (from && tx.date < from) return false;
+            if (to && tx.date > to) return false;
+            if (q) {
+              const hay = `${tx.party || ''} ${tx.item || ''} ${tx.notes || ''} ${tx.date || ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+      }
+
+      function renderTransactions() {
+        el.logCountBadge.textContent = String(state.transactions.length);
+
+        // Overall KPIs
+        let salesSum = 0, salesCount = 0;
+        let purSum = 0, purCount = 0;
+        let totalPaid = 0, totalRem = 0;
+
+        state.transactions.forEach((tx) => {
+          const total = tx.qty * tx.unitPrice;
+          const paid = Math.max(0, tx.paid || 0);
+          const rem = Math.max(0, total - paid);
+          if (tx.type === 'sale') {
+            salesSum += total;
+            salesCount += 1;
+          } else if (tx.type === 'purchase') {
+            purSum += total;
+            purCount += 1;
+          }
+          totalPaid += paid;
+          totalRem += rem;
+        });
+
+        const net = salesSum - purSum;
+        el.kpiSalesTotal.textContent = `${fmtDec(salesSum, 2)} جم`;
+        el.kpiSalesCount.textContent = `${salesCount} عملية بيع`;
+        el.kpiPurchasesTotal.textContent = `${fmtDec(purSum, 2)} جم`;
+        el.kpiPurchasesCount.textContent = `${purCount} عملية شراء`;
+        el.kpiNetTotal.textContent = `${fmtDec(net, 2)} جم`;
+        el.kpiNetTotal.className = `text-xl sm:text-2xl font-extrabold tabular-nums ${net >= 0 ? 'text-teal-700' : 'text-rose-700'}`;
+        el.kpiNetLabel.textContent = net > 0 ? 'صافي موجب (ربح / زيادة)' : net < 0 ? 'صافي سالب (مشتريات أعلى)' : 'متوازن';
+        el.kpiRemainingTotal.textContent = `${fmtDec(totalRem, 2)} جم`;
+        el.kpiPaidTotal.textContent = `المدفوع: ${fmtDec(totalPaid, 2)} جم`;
+
+        // Recent 5 transactions on Trade tab
+        const sortedAll = [...state.transactions].sort((a, b) =>
+          (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || ''))
+        );
+        const recent = sortedAll.slice(0, 5);
+        el.recentTxBody.innerHTML = '';
+        if (recent.length === 0) {
+          el.recentTxEmpty.classList.remove('hidden');
+        } else {
+          el.recentTxEmpty.classList.add('hidden');
+          recent.forEach((tx) => {
+            const meta = typeMeta(tx.type);
+            const total = tx.qty * tx.unitPrice;
+            const rem = Math.max(0, total - (tx.paid || 0));
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 text-xs text-slate-600 tabular-nums">${escapeHtml(tx.date)}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${meta.cls}">${meta.label}</span></td>
+              <td class="py-2.5 px-3 text-slate-800 font-semibold">${escapeHtml(tx.party || '—')}</td>
+              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(tx.item)}</td>
+              <td class="py-2.5 px-3 text-slate-700 tabular-nums">${fmtDec(tx.qty, tx.qty % 1 === 0 ? 0 : 2)} ${escapeHtml(tx.unit)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 tabular-nums">${fmtDec(total, 2)} جم</td>
+              <td class="py-2.5 px-3 font-bold tabular-nums ${rem > 0 ? 'text-rose-700' : 'text-emerald-700'}">${rem > 0 ? fmtDec(rem, 2) + ' جم' : 'خالص'}</td>
+              <td class="py-2.5 px-3 no-print whitespace-nowrap">
+                <button type="button" data-tx-action="cust-pdf" data-id="${escapeHtml(tx.id)}" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">PDF للزبون</button>
+              </td>
+            `;
+            el.recentTxBody.appendChild(tr);
+          });
+        }
+
+        // Filtered log table
+        const filtered = getFilteredTransactions();
+        let fSales = 0, fPur = 0, fRem = 0;
+        el.logTableBody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          el.emptyLogState.classList.remove('hidden');
+        } else {
+          el.emptyLogState.classList.add('hidden');
+          filtered.forEach((tx) => {
+            const meta = typeMeta(tx.type);
+            const total = tx.qty * tx.unitPrice;
+            const paid = Math.max(0, tx.paid || 0);
+            const rem = Math.max(0, total - paid);
+            if (tx.type === 'sale') fSales += total;
+            else if (tx.type === 'purchase') fPur += total;
+            fRem += rem;
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50/90 transition';
+            tr.innerHTML = `
+              <td class="py-2.5 px-2.5 text-xs text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(tx.date)}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${meta.cls}">${meta.label}</span></td>
+              <td class="py-2.5 px-2.5 font-semibold text-slate-900">${escapeHtml(tx.party || '—')}</td>
+              <td class="py-2.5 px-2.5 text-slate-800">${escapeHtml(tx.item)}</td>
+              <td class="py-2.5 px-2.5 text-slate-700 tabular-nums whitespace-nowrap">${fmtDec(tx.qty, tx.qty % 1 === 0 ? 0 : 2)} ${escapeHtml(tx.unit)}</td>
+              <td class="py-2.5 px-2.5 text-slate-700 tabular-nums whitespace-nowrap">${fmtDec(tx.unitPrice, 2)}</td>
+              <td class="py-2.5 px-2.5 font-bold text-slate-900 tabular-nums whitespace-nowrap">${fmtDec(total, 2)}</td>
+              <td class="py-2.5 px-2.5 text-emerald-700 font-semibold tabular-nums whitespace-nowrap">${fmtDec(paid, 2)}</td>
+              <td class="py-2.5 px-2.5 font-bold tabular-nums whitespace-nowrap ${rem > 0 ? 'text-rose-700' : 'text-slate-500'}">${rem > 0 ? fmtDec(rem, 2) : '0.00'}</td>
+              <td class="py-2.5 px-2.5 text-xs text-slate-600">${escapeHtml(tx.notes || '—')}</td>
+              <td class="py-2.5 px-2.5 no-print whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                  <button type="button" data-tx-action="cust-pdf" data-id="${escapeHtml(tx.id)}" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">PDF للزبون</button>
+                  <button type="button" data-tx-action="edit" data-id="${escapeHtml(tx.id)}" class="text-xs font-bold text-teal-700 hover:underline">تعديل</button>
+                  <button type="button" data-tx-action="delete" data-id="${escapeHtml(tx.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+                </div>
+              </td>
+            `;
+            el.logTableBody.appendChild(tr);
+          });
+        }
+
+        const fNet = fSales - fPur;
+        el.logSalesSum.textContent = `${fmtDec(fSales, 2)} جم`;
+        el.logPurchasesSum.textContent = `${fmtDec(fPur, 2)} جم`;
+        el.logNetSum.textContent = `${fmtDec(fNet, 2)} جم`;
+        el.logNetSum.className = `text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 ${fNet >= 0 ? 'text-teal-700' : 'text-rose-700'}`;
+        el.logRemSum.textContent = `${fmtDec(fRem, 2)} جم`;
+        el.logCountText.textContent = `${filtered.length} عملية مطابقة للبحث`;
+        // Populate customer dropdown from sales
+        const prevCust = el.customerPdfSelect.value;
+        const custNames = [...new Set(
+          state.transactions
+            .filter((t) => t.type === 'sale' && (t.party || '').trim())
+            .map((t) => t.party.trim())
+        )].sort((a, b) => a.localeCompare(b, 'ar'));
+        el.customerPdfSelect.innerHTML = '<option value="">اختر اسم الزبون من العمليات المسجلة...</option>' +
+          custNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (custNames.includes(prevCust)) el.customerPdfSelect.value = prevCust;
+        updatePrintHeader();
+      }
+
+      // ================= HELPERS =================
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('تم نسخ النتيجة بنجاح'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('تم نسخ النتيجة بنجاح');
+        } catch (err) {
+          showToast('تعذر النسخ، يرجى النسخ يدوياً');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadCsv(filename, headers, rows) {
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ================= EVENTS =================
+      el.tabCalcBtn.addEventListener('click', () => switchTab('calc'));
+      el.tabTradeBtn.addEventListener('click', () => switchTab('trade'));
+      el.tabLogBtn.addEventListener('click', () => switchTab('log'));
+      el.goToLogBtn.addEventListener('click', () => switchTab('log'));
+
+      [el.sackSize, el.sackWeight, el.sackWidth, el.sackLength, el.tonPrice, el.extraCost, el.profitPercent, el.orderQty].forEach((input) => {
+        input.addEventListener('input', () => {
+          document.querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
+          updateCalc();
+        });
+      });
+
+      el.unitGramBtn.addEventListener('click', () => {
+        if (state.weightUnit === 'gram') return;
+        const currentKg = num(el.sackWeight.value);
+        state.weightUnit = 'gram';
+        el.unitGramBtn.className = 'px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm transition';
+        el.unitKgBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 transition';
+        el.weightUnitLabel.textContent = 'جرام';
+        if (currentKg > 0) el.sackWeight.value = String(Number((currentKg * 1000).toFixed(2)));
+        updateCalc();
+      });
+
+      el.unitKgBtn.addEventListener('click', () => {
+        if (state.weightUnit === 'kg') return;
+        const currentG = num(el.sackWeight.value);
+        state.weightUnit = 'kg';
+        el.unitKgBtn.className = 'px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm transition';
+        el.unitGramBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 transition';
+        el.weightUnitLabel.textContent = 'كجم';
+        if (currentG > 0) el.sackWeight.value = String(Number((currentG / 1000).toFixed(4)));
+        updateCalc();
+      });
+
+      el.orderBySacksBtn.addEventListener('click', () => {
+        state.orderMode = 'sacks';
+        el.orderBySacksBtn.className = 'px-3 py-1 rounded-md bg-white text-teal-700 shadow-sm transition';
+        el.orderByTonsBtn.className = 'px-3 py-1 rounded-md text-slate-600 transition';
+        el.orderQty.value = '1000';
+        updateCalc();
+      });
+
+      el.orderByTonsBtn.addEventListener('click', () => {
+        state.orderMode = 'tons';
+        el.orderByTonsBtn.className = 'px-3 py-1 rounded-md bg-white text-teal-700 shadow-sm transition';
+        el.orderBySacksBtn.className = 'px-3 py-1 rounded-md text-slate-600 transition';
+        el.orderQty.value = '1';
+        updateCalc();
+      });
+
+      el.saveRowBtn.addEventListener('click', () => {
+        const v = getCurrentValues();
+        if (v.weightGrams <= 0) {
+          showToast('يرجى إدخال وزن صحيح أكبر من صفر');
+          return;
+        }
+        state.savedItems.unshift({
+          id: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          name: v.name,
+          width: v.width,
+          length: v.length,
+          weightGrams: v.weightGrams,
+          tonPrice: v.tonPrice,
+          extraCost: v.extraCost
+        });
+        saveJson(STORAGE_SIZES_KEY, state.savedItems);
+        renderSavedTable();
+        showToast('تم حفظ المقاس في جدول المقارنة');
+      });
+
+      el.sendToTradeBtn.addEventListener('click', () => {
+        pullFromCalculator();
+        switchTab('trade');
+        showToast('تم نقل بيانات الشكارة لنموذج البيع والشراء');
+      });
+
+      el.savedTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'delete') {
+          state.savedItems = state.savedItems.filter((item) => item.id !== id);
+          saveJson(STORAGE_SIZES_KEY, state.savedItems);
+          renderSavedTable();
+          showToast('تم حذف المقاس من الجدول');
+        } else if (action === 'load') {
+          const item = state.savedItems.find((i) => i.id === id);
+          if (!item) return;
+          el.sackSize.value = item.name;
+          el.sackWidth.value = String(item.width);
+          el.sackLength.value = String(item.length);
+          el.sackWeight.value =
+            state.weightUnit === 'kg'
+              ? String(Number((item.weightGrams / 1000).toFixed(4)))
+              : String(item.weightGrams);
+          el.tonPrice.value = String(item.tonPrice);
+          el.extraCost.value = String(item.extraCost || 0);
+          updateCalc();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('تم تحميل بيانات المقاس');
+        }
+      });
+
+      el.clearTableBtn.addEventListener('click', () => {
+        if (state.savedItems.length === 0) return;
+        state.savedItems = [];
+        saveJson(STORAGE_SIZES_KEY, state.savedItems);
+        renderSavedTable();
+        showToast('تم مسح جميع المقاسات المحفوظة');
+      });
+
+      el.exportCsvBtn.addEventListener('click', () => {
+        if (state.savedItems.length === 0) {
+          showToast('لا توجد بيانات لتصديرها');
+          return;
+        }
+        const headers = ['المقاس', 'العرض (سم)', 'الطول (سم)', 'الوزن (جم)', 'GSM', 'سعر الطن (جم)', 'تكلفة إضافية', 'شكارة بالطن', 'تكلفة الشكارة (جم)'];
+        const rows = state.savedItems.map((item) => {
+          const sacksPerTon = item.weightGrams > 0 ? 1000000 / item.weightGrams : 0;
+          const costPerSack = (sacksPerTon > 0 ? item.tonPrice / sacksPerTon : 0) + (item.extraCost || 0);
+          const doubleArea = item.width > 0 && item.length > 0 ? (item.width * item.length * 2) / 10000 : 0;
+          const gsm = doubleArea > 0 && item.weightGrams > 0 ? item.weightGrams / doubleArea : 0;
+          return [
+            `"${String(item.name).replace(/"/g, '""')}"`,
+            item.width,
+            item.length,
+            item.weightGrams,
+            gsm.toFixed(1),
+            item.tonPrice,
+            item.extraCost || 0,
+            Math.floor(sacksPerTon),
+            costPerSack.toFixed(2)
+          ].join(',');
+        });
+        downloadCsv('mohamed_shaaban_sacks_comparison.csv', headers, rows);
+        showToast('تم تحميل ملف المقارنة CSV');
+      });
+
+      el.copyBtn.addEventListener('click', () => {
+        const v = getCurrentValues();
+        const text = [
+          'محمد شعبان — الشكاير البلاستيك',
+          `مقاس الشكارة: ${v.name}`,
+          `الأبعاد: ${v.width} × ${v.length} سم`,
+          `الوزن: ${fmtDec(v.weightGrams, 1)} جرام`,
+          `كثافة القماش: ${v.gsm > 0 ? fmtDec(v.gsm, 1) + ' GSM' : '—'}`,
+          `سعر الطن: ${fmtDec(v.tonPrice, 0)} جنيه`,
+          `عدد الشكاير في الطن: ${fmtInt(v.sacksPerTon)} شكارة`,
+          `تكلفة الشكارة الواحدة: ${fmtDec(v.totalCostPerSack, 2)} جنيه`,
+          `نسبة المكسب: ${fmtDec(v.profitPercent, v.profitPercent % 1 === 0 ? 0 : 1)}% (+${fmtDec(v.profitPerSack, 2)} جم / شكارة)`,
+          `سعر البيع للشكارة: ${fmtDec(v.sellPricePerSack, 2)} جنيه`
+        ].join('\n');
+        copyText(text);
+      });
+
+      el.printBtn.addEventListener('click', () => printCurrentView(state.activeTab));
+      el.printLogPdfBtn.addEventListener('click', () => printCurrentView('log'));
+      el.exportCustomerPdfBtn.addEventListener('click', () => exportCustomerPdfByName(el.customerPdfSelect.value));
+      el.recentTxBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tx-action="cust-pdf"]');
+        if (!btn) return;
+        const tx = state.transactions.find((t) => t.id === btn.dataset.id);
+        exportCustomerPdfByTx(tx);
+      });
+
+      el.resetBtn.addEventListener('click', () => {
+        el.sackSize.value = 'شكارة 50 كجم';
+        el.sackWidth.value = '55';
+        el.sackLength.value = '95';
+        state.weightUnit = 'gram';
+        el.unitGramBtn.className = 'px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm transition';
+        el.unitKgBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 transition';
+        el.weightUnitLabel.textContent = 'جرام';
+        el.sackWeight.value = '75';
+        el.tonPrice.value = '65000';
+        el.extraCost.value = '0';
+        el.profitPercent.value = '10';
+        el.orderQty.value = '1000';
+        updateCalc();
+        showToast('تمت إعادة ضبط القيم الافتراضية');
+      });
+
+      // Trade Form Events
+      el.txType.addEventListener('change', updateTxPartyLabel);
+      [el.txQty, el.txUnitPrice, el.txPaid].forEach((i) => i.addEventListener('input', updateTxPreview));
+      el.txPaidFullBtn.addEventListener('click', () => {
+        const total = Math.max(0, num(el.txQty.value)) * Math.max(0, num(el.txUnitPrice.value));
+        el.txPaid.value = String(Number(total.toFixed(2)));
+        updateTxPreview();
+      });
+      el.pullFromCalcBtn.addEventListener('click', () => {
+        pullFromCalculator();
+        showToast('تم جلب البيانات من الحاسبة');
+      });
+      el.txCancelEditBtn.addEventListener('click', resetTxForm);
+
+      function saveCurrentTransaction() {
+        const item = (el.txItem.value || '').trim();
+        const qty = num(el.txQty.value);
+        const unitPrice = num(el.txUnitPrice.value);
+        if (!item || qty <= 0 || unitPrice < 0) {
+          showToast('يرجى إدخال الصنف والكمية والسعر بشكل صحيح');
+          return null;
+        }
+        const editId = el.txEditId.value;
+        const payload = {
+          id: editId || 'tx-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          type: el.txType.value,
+          date: el.txDate.value || todayISO(),
+          party: (el.txParty.value || '').trim(),
+          item,
+          qty,
+          unit: el.txUnit.value,
+          unitPrice,
+          paid: Math.max(0, num(el.txPaid.value)),
+          notes: (el.txNotes.value || '').trim(),
+          createdAt: new Date().toISOString()
+        };
+
+        if (editId) {
+          state.transactions = state.transactions.map((t) => (t.id === editId ? payload : t));
+          showToast('تم تحديث العملية بنجاح');
+        } else {
+          state.transactions.unshift(payload);
+          showToast('تم حفظ العملية في السجل اليومي');
+        }
+
+        saveJson(STORAGE_TX_KEY, state.transactions);
+        resetTxForm();
+        renderTransactions();
+        return payload;
+      }
+
+      el.txForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveCurrentTransaction();
+      });
+
+      el.txSaveAndPdfBtn.addEventListener('click', () => {
+        const saved = saveCurrentTransaction();
+        if (saved) {
+          exportCustomerPdfByTx(saved);
+        }
+      });
+
+      el.backupExportBtn.addEventListener('click', () => {
+        const backup = {
+          app: 'محمد شعبان — الشكاير البلاستيك',
+          exportedAt: new Date().toISOString(),
+          savedItems: state.savedItems,
+          transactions: state.transactions
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mohamed_shaaban_backup_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل النسخة الاحتياطية لبياناتك');
+      });
+
+      el.backupImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(parsed.savedItems)) {
+              state.savedItems = parsed.savedItems;
+              saveJson(STORAGE_SIZES_KEY, state.savedItems);
+              renderSavedTable();
+            }
+            if (Array.isArray(parsed.transactions)) {
+              state.transactions = parsed.transactions;
+              saveJson(STORAGE_TX_KEY, state.transactions);
+              renderTransactions();
+            }
+            showToast('تم استرجاع جميع البيانات بنجاح');
+          } catch (err) {
+            showToast('ملف النسخة الاحتياطية غير صالح');
+          } finally {
+            el.backupImportInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      el.logTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tx-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.txAction;
+        if (action === 'cust-pdf') {
+          const tx = state.transactions.find((t) => t.id === id);
+          exportCustomerPdfByTx(tx);
+        } else if (action === 'delete') {
+          state.transactions = state.transactions.filter((t) => t.id !== id);
+          saveJson(STORAGE_TX_KEY, state.transactions);
+          renderTransactions();
+          showToast('تم حذف العملية من السجل');
+        } else if (action === 'edit') {
+          const tx = state.transactions.find((t) => t.id === id);
+          if (!tx) return;
+          el.txEditId.value = tx.id;
+          el.txType.value = tx.type;
+          el.txDate.value = tx.date;
+          el.txParty.value = tx.party || '';
+          el.txItem.value = tx.item;
+          el.txQty.value = String(tx.qty);
+          el.txUnit.value = tx.unit;
+          el.txUnitPrice.value = String(tx.unitPrice);
+          el.txPaid.value = String(tx.paid || 0);
+          el.txNotes.value = tx.notes || '';
+          el.txFormTitle.textContent = 'تعديل العملية المسجلة';
+          el.txSubmitBtn.textContent = 'حفظ التعديل';
+          el.txCancelEditBtn.classList.remove('hidden');
+          updateTxPartyLabel();
+          updateTxPreview();
+          switchTab('trade');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      // Filters Events
+      [el.filterType, el.filterFrom, el.filterTo, el.filterSearch].forEach((f) =>
+        f.addEventListener('input', renderTransactions)
+      );
+      el.filterType.addEventListener('change', renderTransactions);
+      el.filterTodayBtn.addEventListener('click', () => {
+        const t = todayISO();
+        el.filterFrom.value = t;
+        el.filterTo.value = t;
+        renderTransactions();
+      });
+      el.filterResetBtn.addEventListener('click', () => {
+        el.filterType.value = 'all';
+        el.filterFrom.value = '';
+        el.filterTo.value = '';
+        el.filterSearch.value = '';
+        renderTransactions();
+      });
+
+      el.exportLogCsvBtn.addEventListener('click', () => {
+        const filtered = getFilteredTransactions();
+        if (filtered.length === 0) {
+          showToast('لا توجد عمليات لتصديرها');
+          return;
+        }
+        const headers = ['التاريخ', 'النوع', 'العميل/المورد', 'الصنف', 'الكمية', 'الوحدة', 'السعر', 'الإجمالي', 'المدفوع', 'المتبقي', 'ملاحظات'];
+        const rows = filtered.map((tx) => {
+          const total = tx.qty * tx.unitPrice;
+          const paid = Math.max(0, tx.paid || 0);
+          const rem = Math.max(0, total - paid);
+          return [
+            tx.date,
+            typeMeta(tx.type).label,
+            `"${String(tx.party || '').replace(/"/g, '""')}"`,
+            `"${String(tx.item || '').replace(/"/g, '""')}"`,
+            tx.qty,
+            tx.unit,
+            tx.unitPrice.toFixed(2),
+            total.toFixed(2),
+            paid.toFixed(2),
+            rem.toFixed(2),
+            `"${String(tx.notes || '').replace(/"/g, '""')}"`
+          ].join(',');
+        });
+        downloadCsv('mohamed_shaaban_daily_log.csv', headers, rows);
+        showToast('تم تحميل السجل اليومي CSV');
+      });
+
+      el.clearLogBtn.addEventListener('click', () => {
+        if (state.transactions.length === 0) return;
+        state.transactions = [];
+        saveJson(STORAGE_TX_KEY, state.transactions);
+        renderTransactions();
+        showToast('تم مسح السجل اليومي');
+      });
+
+      // Init
+      el.txDate.value = todayISO();
+      renderPresets();
+      renderSavedTable();
+      updateCalc();
+      updateTxPartyLabel();
+      updateTxPreview();
+      renderTransactions();
+      updatePrintHeader();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
